@@ -122,3 +122,25 @@ def compute(example: dict, state_code: str) -> dict:
         "rate": st / total_income if total_income else 0.0,
         "federal_tax": round(fed_tax),
     }
+
+
+# ───────────── 72(t) SEPP figures for the SEPP guide (the app's own formulas) ─────────────
+
+from retirology.core import calculators  # noqa: E402
+
+SEPP_RATE = 0.05  # the floor of the IRS's maximum rate (greater of 5% or 120% of the federal mid-term rate)
+
+
+def sepp_life_expectancy(age: int) -> float:
+    """IRS Single Life Expectancy table (Pub. 590-B, 2022), as the app uses it."""
+    return calculators.SINGLE_LIFE_TABLE[int(age)]
+
+
+def sepp_payment(balance: float, age: int, method: str, rate: float = SEPP_RATE) -> float:
+    """First-year SEPP payment: 'RMD' (balance ÷ life expectancy) or 'Amortization'."""
+    return calculators.calculate_sepp_limit(balance, age, method, rate)
+
+
+def sepp_balance_for(payment: float, age: int, rate: float = SEPP_RATE) -> float:
+    """The IRA balance that produces `payment` a year under fixed amortization."""
+    return calculators.calculate_required_sepp_balance(payment, age, "Amortization", rate)

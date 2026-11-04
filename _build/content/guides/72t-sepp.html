@@ -1,0 +1,130 @@
+<!--
+{
+  "order": 3.5,
+  "published": "2026-11-04",
+  "short": "72(t) SEPP",
+  "title": "72(t) SEPP Explained: Substantially Equal Periodic Payments (2026) | Retirology",
+  "h1": "72(t) SEPP: how substantially equal periodic payments work",
+  "description": "What a 72(t) SEPP is, the three IRS methods with worked examples, how long payments must last, what counts as a modification, and every other exception to the 10% penalty.",
+  "lede": "A SEPP — a series of substantially equal periodic payments — lets you take money from an IRA or a former employer's 401(k) at any age without the 10% early-withdrawal penalty. The catch is the commitment: a fixed amount, every year, for years.",
+  "card": "What a 72(t) SEPP is, how the IRS methods set the payment, how long you're locked in, and every other exception to the 10% penalty.",
+  "cta_heading": "See whether a SEPP fits your plan",
+  "cta_text": "Retirology sizes a SEPP carve-out for each spouse, runs it through every year of your retirement with taxes and ACA subsidies, and prices the recapture if a plan would break it. Optimize my plan shows whether a SEPP beats a Roth ladder for you.",
+  "faq": [
+    [
+      "What does SEPP stand for?",
+      "Substantially equal periodic payments — the exception in section 72(t)(2)(A)(iv) of the tax code that removes the 10% early-withdrawal penalty for a schedule of payments set by an IRS method. It's often just called a \"72(t)\"."
+    ],
+    [
+      "Can I stop a SEPP early?",
+      "Not without the penalty. Stopping, skipping or changing payments before the later of five years or age 59½ is a modification: the 10% penalty then applies to every payment taken before 59½, plus interest. Death and disability are the exceptions. You may switch once from a fixed method to the RMD method, which lowers the payment."
+    ],
+    [
+      "Can I have more than one SEPP?",
+      "Yes, from separate accounts. Each IRA can carry its own schedule, so you can start a second SEPP from another IRA later if you need more. Keep each SEPP account separate: no contributions, rollovers or transfers in or out."
+    ],
+    [
+      "What interest rate can I use in 2026?",
+      "Any rate up to the greater of 5% or 120% of the federal mid-term rate for either of the two months before your first payment. The IRS publishes the mid-term rate monthly; while 120% of it is below 5%, the maximum is 5%."
+    ],
+    [
+      "Can I take SEPP payments monthly?",
+      "Yes. Payments must be made at least once a year, and many people take them monthly or quarterly. What matters is that the yearly total follows the schedule."
+    ],
+    [
+      "Is a SEPP taxed?",
+      "Yes, as ordinary income, like any other Traditional IRA or 401(k) withdrawal. A SEPP only removes the 10% penalty. The payments also count toward the income that sets ACA subsidies."
+    ]
+  ]
+}
+-->
+        <h2>What a SEPP is</h2>
+        <p>Withdrawals from a Traditional IRA or 401(k) before age 59½ normally carry a 10% penalty on top of income tax. Section 72(t) of the tax code lists exceptions to that penalty, and a <strong>series of substantially equal periodic payments</strong> is the one that works at any age, for any reason. You pick an account, the IRS formula sets a yearly amount from its balance, your age and an interest rate, and you take exactly that amount every year until the commitment ends.</p>
+        <p>It's popular with early retirees because it turns a Traditional balance into a predictable income years before 59½, without the five-year wait of a <a href="roth-conversion-ladder.html">Roth conversion ladder</a>.</p>
+
+        <h2>Which accounts can use one</h2>
+        <ul>
+          <li><strong>IRAs, at any time.</strong> Traditional, SEP and SIMPLE IRAs.</li>
+          <li><strong>A 401(k), 403(b) or other workplace plan only after you've left that employer.</strong> Many people roll the plan into an IRA first, which also makes it easier to size the SEPP.</li>
+          <li><strong>Just part of your savings.</strong> The schedule applies to one account, so you can split an IRA into two: one sized for the SEPP, the rest left free.</li>
+        </ul>
+
+        <h2>How the payment is calculated</h2>
+        <p>The IRS allows three methods (<a href="https://www.irs.gov/pub/irs-drop/n-22-06.pdf" rel="noopener">Notice 2022-6</a>), each based on the account balance and your life expectancy from one of the IRS tables:</p>
+        <ul>
+          <li><strong>RMD method:</strong> balance ÷ life expectancy, recalculated every year. The smallest payment, and it changes each year with the balance.</li>
+          <li><strong>Fixed amortization:</strong> the balance paid out evenly over your life expectancy at an interest rate you choose, up to the greater of 5% or 120% of the federal mid-term rate. The payment is fixed, and usually the largest.</li>
+          <li><strong>Fixed annuitization:</strong> the balance divided by an annuity factor from the IRS mortality table, at the same interest rate. Also fixed, and usually close to amortization.</li>
+        </ul>
+        <p>Here's what a $500,000 IRA produces in the first year, using the IRS Single Life Expectancy table (the one that gives the largest payments):</p>
+        {{calc:sepp_by_age}}
+        <p>The interest rate matters too. While 120% of the federal mid-term rate is below 5%, the maximum is 5%; when it rises above, a higher rate is allowed and raises a fixed payment. For the same $500,000 at age 50:</p>
+        {{calc:sepp_by_rate}}
+        <p class="text-sm text-slate-500">Figures from the same formulas Retirology uses in its planning engine. The IRS also allows the Uniform Lifetime and Joint and Last Survivor tables, which give smaller payments.</p>
+
+        <h2>Sizing it: split the IRA</h2>
+        <p>Because the payment follows from the balance, the usual move is the other way round: decide what you need a year, then move just enough into a separate IRA to produce it. The rest of your savings stays flexible. Fixed amortization at 5%:</p>
+        {{calc:sepp_balance_needed}}
+        <p>Needs can change. A SEPP that's too large can't be cut, but a second SEPP from another IRA can be added later, so starting smaller is the safer mistake.</p>
+
+        <h2>How long you're locked in</h2>
+        <p>Payments must continue unchanged until the <strong>later</strong> of five years after the first payment or age 59½. Start young and 59½ is the end point; start after 54½ and the five years decide it.</p>
+        {{calc:sepp_lock_in}}
+
+        <h2>What breaks a SEPP</h2>
+        <p>Any of these before the lock-in ends is a <em>modification</em>:</p>
+        <ul>
+          <li>Taking more or less than the schedule, or skipping a year.</li>
+          <li>Adding money to the SEPP account, or rolling money in or out of it.</li>
+          <li>Changing methods, other than the one-time switch from a fixed method to the RMD method.</li>
+        </ul>
+        <p>The cost is steep: the 10% penalty applies retroactively to <strong>every</strong> payment you took before 59½, plus interest for the years since each one. Five years of $30,000 payments means $15,000 of penalties plus interest. Death or disability ends a SEPP without that recapture.</p>
+
+        <h2>Taxes and health insurance</h2>
+        <p>SEPP payments are ordinary income: taxed federally and by most states, with tax withheld if you choose. They also count toward the income that sets ACA marketplace subsidies, so a SEPP sized larger than you need can cost subsidy as well as tax, and crowd out room for Roth conversions under the <a href="aca-subsidy-cliff.html">subsidy cliff</a>.</p>
+
+        <h2>Every exception to the 10% early-withdrawal penalty</h2>
+        <p>A SEPP is one of several exceptions in section 72(t). Some apply only to IRAs, some only to workplace plans. From the IRS's <a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions" rel="noopener">exceptions to tax on early distributions</a>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Exception</th><th>Workplace plans</th><th>IRAs</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Age 59½</strong></td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Substantially equal periodic payments</strong> (SEPP)</td><td>Yes, after leaving the employer</td><td>Yes</td></tr>
+              <tr><td><strong>Leaving your job in or after the year you turn 55</strong> (<a href="rule-of-55-vs-72t.html">Rule of 55</a>; 50 for some public-safety workers)</td><td>Yes, that employer's plan</td><td>No</td></tr>
+              <tr><td><strong>Death</strong> (paid to beneficiaries)</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Total and permanent disability</strong></td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Terminal illness</strong>, certified by a physician</td><td>Yes</td><td>—</td></tr>
+              <tr><td><strong>Unreimbursed medical expenses</strong> above 7.5% of AGI</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Health insurance premiums while unemployed</strong> (after 12 weeks of unemployment compensation)</td><td>No</td><td>Yes</td></tr>
+              <tr><td><strong>Qualified higher education expenses</strong></td><td>No</td><td>Yes</td></tr>
+              <tr><td><strong>First-time home purchase</strong>, up to $10,000</td><td>No</td><td>Yes</td></tr>
+              <tr><td><strong>Birth or adoption</strong>, up to $5,000 per child</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Emergency personal expense</strong>, one a year up to $1,000</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Domestic abuse victim</strong>, up to $10,000 or half the account if less</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Federally declared disaster</strong>, up to $22,000</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>IRS levy</strong> on the account</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Military reservists</strong> called to active duty</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><strong>Qualified domestic relations order</strong> (divorce)</td><td>Yes</td><td>—</td></tr>
+              <tr><td><strong>Corrections</strong>: excess contributions returned on time</td><td>Yes</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For an early retiree, only a few of these are a plan: age 59½, a SEPP, the Rule of 55 and — not on this list because it isn't a penalty exception — Roth IRA contributions, which come out tax- and penalty-free at any age.</p>
+
+        <h2>SEPP, Rule of 55 or a Roth ladder?</h2>
+        <ul>
+          <li><strong>Leaving work at 55 or later</strong> with most savings in that employer's plan: the <a href="rule-of-55-vs-72t.html">Rule of 55</a> is simpler and has no lock-in.</li>
+          <li><strong>Retiring in your 40s or early 50s with five years of other money</strong> (taxable savings, cash, Roth contributions): a <a href="roth-conversion-ladder.html">Roth conversion ladder</a> is flexible, and converting at low income can cost little tax.</li>
+          <li><strong>Retiring early without that bridge</strong>: a SEPP sized for the gap, often alongside a ladder that takes over at 59½.</li>
+        </ul>
+        <p>Which one wins depends on your balances, taxes and health insurance together, which is why it's worth modelling year by year rather than guessing.</p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://www.irs.gov/retirement-plans/substantially-equal-periodic-payments" rel="noopener">IRS: Substantially equal periodic payments</a></li>
+          <li><a href="https://www.irs.gov/retirement-plans/retirement-plans-faqs-regarding-substantially-equal-periodic-payments" rel="noopener">IRS: FAQs regarding substantially equal periodic payments</a></li>
+          <li><a href="https://www.irs.gov/pub/irs-drop/n-22-06.pdf" rel="noopener">IRS Notice 2022-6</a> (methods, interest rate, life expectancy tables)</li>
+          <li><a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions" rel="noopener">IRS: Exceptions to tax on early distributions</a></li>
+        </ul>
+        <p class="text-sm text-slate-500">This guide explains the rules in general terms. It isn't tax advice — a SEPP is hard to undo, so check the details with a tax professional before starting one.</p>

@@ -302,6 +302,7 @@ def load_states() -> list[dict]:
         d["slug"] = slug(d["state"])
         d["bullets"] = state_tax.summarize(d)
         d["examples"] = {e["key"]: compute(e, d["code"]) for e in EXAMPLES}
+        d["early"] = early_figures(d)
         states.append(d)
     return sorted(states, key=lambda s: s["state"])
 
@@ -456,6 +457,61 @@ def examples_html(d: dict, ranks: dict) -> str:
         <p class="text-sm text-slate-500">State income tax only — before local taxes, property tax relief and credits not listed above. Federal income tax is extra and the same in every state.</p>"""
 
 
+EARLY_AGES = (50, 55, 60, 62, 65)
+EARLY_AMOUNT = 40_000
+
+
+def early_figures(d: dict) -> dict:
+    """{kind: {age: state tax}} on $40,000 of IRA, 401(k) or Roth-conversion income for a single
+    person with no other income — where a state's age-based breaks show up."""
+    out = {}
+    for kind in ("ira", "plan", "conversion"):
+        out[kind] = {a: compute({"status": "single", "people": [{"age": a, kind: EARLY_AMOUNT}], "gains": 0},
+                                d["code"])["state_tax"] for a in EARLY_AGES}
+    return out
+
+
+def early_summary(d: dict) -> str:
+    n, e = d["state"], d["early"]["ira"]
+    first, last = e[EARLY_AGES[0]], e[EARLY_AGES[-1]]
+    if no_tax(d):
+        return f"No. {n} has no state income tax at any age."
+    if first == last:
+        return (f"Yes, the same as at any age: {money(EARLY_AMOUNT)} of IRA withdrawals costs about {money(first)} "
+                f"in {n} income tax whether you're 50 or 65.")
+    drop = next(a for a in EARLY_AGES if e[a] < first)
+    return (f"Yes, more than for older retirees. {n}'s tax breaks for older residents start by age {drop}, so "
+            f"{money(EARLY_AMOUNT)} of IRA withdrawals costs about {money(first)} in {n} tax at 50 and "
+            f"{money(last)} at 65.")
+
+
+def early_html(d: dict) -> str:
+    n = d["state"]
+    if no_tax(d):
+        return f"""        <h2>Retiring early in {n}</h2>
+        <p>{n} has no state income tax, so 401(k) and IRA withdrawals, Roth conversions and early SEPP payments aren't taxed by the state at any age. Before 65, the same income still sets your ACA health insurance subsidy, so it pays to plan withdrawals and conversions together: see the <a href="{{{{root}}}}guides/aca-subsidy-cliff.html">ACA subsidy cliff</a> and the <a href="{{{{root}}}}guides/roth-conversion-ladder.html">Roth conversion ladder</a>.</p>"""
+    e = d["early"]
+    rows = "\n".join(
+        f"            <tr><td>{a}</td><td class=\"num\">{money(e['ira'][a])}</td><td class=\"num\">{money(e['plan'][a])}</td>"
+        f"<td class=\"num\">{money(e['conversion'][a])}</td></tr>" for a in EARLY_AGES)
+    same = all(len(set(v.values())) == 1 for v in e.values())
+    finding = (f"{n} taxes this income the same at every age, so retiring early doesn't cost more in state tax."
+               if same else
+               f"{n}'s tax breaks for older residents depend on age, so the same income costs more if you retire early.")
+    return f"""        <h2>Retiring early in {n}</h2>
+        <p>Many states exempt retirement income only from a certain age, so early retirees can pay more than the headline rules suggest. Here is {n} income tax on {money(EARLY_AMOUNT)} of income for a single person with no other income, by age and kind:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Age</th><th class="num">IRA withdrawals</th><th class="num">401(k) withdrawals</th><th class="num">Roth conversion</th></tr></thead>
+            <tbody>
+{rows}
+            </tbody>
+          </table>
+        </div>
+        <p>{finding} Before 65, this income also sets your ACA health insurance subsidy, so plan withdrawals and conversions together: see the <a href="{{{{root}}}}guides/aca-subsidy-cliff.html">ACA subsidy cliff</a>, the <a href="{{{{root}}}}guides/roth-conversion-ladder.html">Roth conversion ladder</a> and <a href="{{{{root}}}}guides/72t-sepp.html">72(t) SEPP payments</a>.</p>
+        <p class="text-sm text-slate-500">Calculated with Retirology's tax engine under 2026 law: {n} income tax only, single filer, before local taxes and credits not listed above.</p>"""
+
+
 def ordinal(n: int) -> str:
     suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suf}"
@@ -465,9 +521,18 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
     n = d["state"]
     path = f"retirement-taxes/{d['slug']}.html"
     c = classify(d)
-    faq = state_faq(d)
     couple = d["examples"]["couple67"]
-    title = f"How {n} Taxes Retirement Income (2026) | Retirology"
+    rank, tied = ranks[d["code"]]
+    friendly = (f"It depends on your income, but for a retired couple, both 67, with {money(couple['total_income'])} of "
+                f"income (Social Security, IRA and 401(k) withdrawals and dividends), "
+                + (f"{n} income tax is $0 — one of {tied} states (counting DC) where they'd pay nothing."
+                   if couple["state_tax"] == 0 else
+                   f"{n} income tax is about {money(couple['state_tax'])}, the {ordinal(rank)} lowest of the 50 states and DC."))
+    faq = state_faq(d) + [
+        (f"Is {n} tax-friendly for retirees?", friendly),
+        (f"Does {n} tax retirement income if I retire early?", early_summary(d)),
+    ]
+    title = f"{n} Retirement Taxes (2026): Social Security, IRAs & Pensions | Retirology"
     first = d["bullets"][0].rstrip(".")
     rate_short = "no income tax" if no_tax(d) else first[0].lower() + first[1:]
     ss_short = {"Not taxed": "Social Security isn't taxed", "Partly exempt": "Social Security is partly exempt",
@@ -519,6 +584,8 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
 {faq_html(faq, f"{esc(n)} retirement tax questions")}
 
 {examples_html(d, ranks)}
+
+{early_html(d)}
 
 {brackets_html(d)}
 
@@ -677,6 +744,61 @@ def build_states() -> None:
 
 # ─────────────────────── guides & alternatives ───────────────────────
 
+# ─────────────── computed figures inside guide fragments ───────────────
+# A fragment writes {{calc:name}}; the build fills it from the app's own
+# formulas, so a guide's numbers can't drift from what the app computes.
+
+def _table(head: list[str], rows: list[list[str]], num_from: int = 1) -> str:
+    th = "".join(f'<th{" class=\"num\"" if i >= num_from else ""}>{h}</th>' for i, h in enumerate(head))
+    trs = "\n".join("            <tr>" + "".join(
+        f'<td{" class=\"num\"" if i >= num_from else ""}>{c}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows)
+    return f"""<div class="table-wrap">
+          <table>
+            <thead><tr>{th}</tr></thead>
+            <tbody>
+{trs}
+            </tbody>
+          </table>
+        </div>"""
+
+
+def _sepp_by_age() -> str:
+    rows = [[str(a), f"{taxcalc.sepp_life_expectancy(a):g}", money(taxcalc.sepp_payment(500_000, a, "RMD")),
+             money(taxcalc.sepp_payment(500_000, a, "Amortization"))] for a in (45, 50, 55, 57)]
+    return _table(["Age at first payment", "Life expectancy (years)", "RMD method, first year", "Fixed amortization at 5%"], rows)
+
+
+def _sepp_by_rate() -> str:
+    rows = [[f"{r * 100:g}%", money(taxcalc.sepp_payment(500_000, 50, "Amortization", r))] for r in (0.05, 0.055, 0.06)]
+    return _table(["Interest rate", "Yearly payment"], rows)
+
+
+def _sepp_balance_needed() -> str:
+    rows = [[money(p), *(money(round(taxcalc.sepp_balance_for(p, a), -2)) for a in (50, 55))] for p in (24_000, 36_000, 48_000)]
+    return _table(["Yearly payment wanted", "Balance needed at 50", "Balance needed at 55"], rows)
+
+
+def _sepp_lock_in() -> str:
+    def until(start: int) -> str:
+        return "59½" if start + 5 < 59.5 else str(start + 5)
+    rows = [[str(a), until(a), f"{max(5, 59.5 - a):g}"] for a in (45, 50, 54, 55, 57)]
+    return _table(["Age at first payment", "Payments must continue until age", "Years locked in"], rows)
+
+
+COMPUTED = {
+    "sepp_by_age": _sepp_by_age,
+    "sepp_by_rate": _sepp_by_rate,
+    "sepp_balance_needed": _sepp_balance_needed,
+    "sepp_lock_in": _sepp_lock_in,
+    "sepp_500k_at_50": lambda: money(taxcalc.sepp_payment(500_000, 50, "Amortization")),
+    "sepp_le_50": lambda: f"{taxcalc.sepp_life_expectancy(50):g}",
+}
+
+
+def render_computed(text: str) -> str:
+    return re.sub(r"\{\{calc:(\w+)\}\}", lambda m: COMPUTED[m.group(1)](), text)
+
+
 def read_fragment(path: Path) -> tuple[dict, str]:
     text = path.read_text()
     m = re.match(r"\s*<!--(.*?)-->\s*(.*)", text, re.S)
@@ -688,6 +810,7 @@ def build_section(folder: str, section_name: str, active: str, hub_title: str, h
     items = []
     for f in sorted((CONTENT / folder).glob("*.html")):
         meta, frag = read_fragment(f)
+        frag = render_computed(frag)
         meta["slug"] = f.stem
         items.append((meta, frag))
     items.sort(key=lambda x: x[0].get("order", 99))
