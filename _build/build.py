@@ -551,15 +551,33 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
     if notes and not no_tax(d) or (no_tax(d) and c["gains"]):
         notes_html = f"""        <h2>Details and limits</h2>
         <p>{esc(notes)}</p>"""
-    locs = d.get("localities") or []
+    locs = sorted(d.get("localities") or [], key=lambda l: l["name"].lower())
     loc_html = ""
     if locs:
-        items = "\n".join(f"          <li>{esc(l['name'])}</li>" for l in locs)
+        def rate_of(l: dict) -> str:
+            taxes = l.get("taxes") or []
+            if not l.get("applies_to_retirement_income", True):
+                return "wages only"
+            if len(taxes) == 1 and taxes[0].get("rate") is not None:
+                return f"{float(taxes[0]['rate']) * 100:.4g}%"
+            if l.get("type") == "surcharge_on_state":
+                return f"{float(l.get('surcharge_pct_of_state_tax') or 0):g}% of state tax"
+            return "graduated"
+        if len(locs) > 8:
+            cells = "\n".join(
+                f'          <div class="flex justify-between gap-3 border-b border-slate-100 py-1"><span>{esc(l["name"])}</span>'
+                f'<span class="tabular-nums text-slate-500">{rate_of(l)}</span></div>' for l in locs)
+            items = f"""        <div class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+{cells}
+        </div>"""
+        else:
+            items = "        <ul>\n" + "\n".join(
+                f"          <li>{esc(l['name'])} — {rate_of(l)}</li>" for l in locs) + "\n        </ul>"
         loc_html = f"""        <h2>Local income taxes</h2>
-        <p>Some places in {n} add a local income tax. Retirology models these when you pick your locality:</p>
-        <ul>
-{items}
-        </ul>"""
+        <p>{"Every county in " + n + " charges" if len(locs) > 8 else "Some places in " + n + " charge"} a local
+        income tax on top of the state's (2026 rates; "graduated" means rates or thresholds that rise with income).
+        Retirology includes it when you pick your {"county" if len(locs) > 8 else "locality"}:</p>
+{items}"""
     srcs = "\n".join(
         f'          <li><a href="{esc(s)}" rel="noopener">{esc(re.sub(r"^https?://(www\.)?", "", s).split("/")[0])}</a></li>'
         for s in d.get("sources") or []
@@ -764,8 +782,10 @@ def _table(head: list[str], rows: list[list[str]], num_from: int = 1) -> str:
 
 def _sepp_by_age() -> str:
     rows = [[str(a), f"{taxcalc.sepp_life_expectancy(a):g}", money(taxcalc.sepp_payment(500_000, a, "RMD")),
-             money(taxcalc.sepp_payment(500_000, a, "Amortization"))] for a in (45, 50, 55, 57)]
-    return _table(["Age at first payment", "Life expectancy (years)", "RMD method, first year", "Fixed amortization at 5%"], rows)
+             money(taxcalc.sepp_payment(500_000, a, "Amortization")),
+             money(taxcalc.sepp_payment(500_000, a, "Annuitization"))] for a in (45, 50, 55, 57)]
+    return _table(["Age at first payment", "Life expectancy (years)", "RMD method, first year",
+                   "Fixed amortization at 5%", "Fixed annuitization at 5%"], rows)
 
 
 def _sepp_by_rate() -> str:

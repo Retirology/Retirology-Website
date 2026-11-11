@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#16a34a" />
   <title>Changelog — Retirology</title>
-  <meta name="description" content="Every Retirology release: new features, tax-law updates and fixes — all free for customers. Latest: 2026.0.5, with backups that include income streams and your budget." />
+  <meta name="description" content="Every Retirology release: new features, tax-law updates and fixes — all free for customers. Latest: 2026.1.0 — healthcare inflation, county taxes, charitable giving, long-term care and a rebuilt Monte Carlo." />
   <link rel="canonical" href="https://retirology.app/changelog.html" />
 
   <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico" />
@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://retirology.app/assets/og-image.png" />
 
   <!-- site:css -->
-  <link rel="stylesheet" href="styles/site.css?v=69f1b5769c" />
+  <link rel="stylesheet" href="styles/site.css?v=6c546b514f" />
   <link rel="stylesheet" href="styles/custom.css?v=f39b1d8d15" />
   <!-- /site:css -->
 </head>
@@ -100,6 +100,99 @@
             the annual versions you might once have paid to upgrade to are now
             free. Re-download the latest build anytime from your
             <a href="https://app.lemonsqueezy.com/my-orders">Lemon Squeezy customer portal</a>.
+          </p>
+        </article>
+
+        <article id="v2026-1-0" class="scroll-mt-24">
+          <div class="flex flex-wrap items-baseline gap-3 border-b border-slate-200 pb-3">
+            <h2 class="!mt-0 !mb-0 text-2xl font-extrabold tracking-tight text-slate-900">2026.1.0</h2>
+            <span class="text-sm text-slate-500">Released 2026-11-11</span>
+            <span class="inline-flex items-center text-xs font-bold uppercase tracking-widest text-white bg-brand-green px-2 py-0.5 rounded-full">Feature update</span>
+          </div>
+
+          <p class="mt-5">
+            <strong>The most accurate Retirology yet.</strong> This release fixes
+            every issue we know of in the projections, models what was missing
+            &mdash; healthcare that outpaces inflation, a spouse who works on,
+            charitable giving, long-term care, county income taxes &mdash; and
+            rebuilds Monte Carlo. Free for every customer, as always.
+          </p>
+
+          <h3 class="mt-6 text-base font-bold text-slate-900">Why your numbers changed</h3>
+          <p>Most plans come out a little more cautious. The main reasons:</p>
+          <ul>
+            <li>
+              <strong>Healthcare costs rise faster than inflation.</strong> By
+              default they now grow 2 points a year more than everything else,
+              easing to half a point over 30 years (you can set your own rate).
+              Medicare isn&rsquo;t subsidized, so for most plans this raises
+              costs after 65 &mdash; the biggest single change, especially for
+              early retirees with a long horizon.
+            </li>
+            <li>
+              <strong>Your HSA is its own account.</strong> It pays out-of-pocket
+              medical costs, Medicare Part B premiums and any IRMAA surcharge
+              tax-free; anything else it pays is taxed like a Traditional IRA.
+              Before, it counted as Roth money, every dollar tax-free.
+            </li>
+            <li>
+              <strong>Roth conversions after 65 have their own target.</strong>
+              Once nobody is on a marketplace plan, conversions fill to the top
+              of the 22% bracket while staying under the first IRMAA tier. Before,
+              they used the same income cap as the ACA years. You can pick another
+              target, and Optimize my plan tries them all.
+            </li>
+            <li>
+              <strong>Money that used to be missed now counts:</strong> employer
+              matches on Roth 401(k)s and 403(b)s (pre-tax by default, as most
+              plans do), employer HSA contributions and savings-account
+              contributions. Each of you stops contributing at your own
+              retirement age.
+            </li>
+            <li>
+              <strong>Monte Carlo is centred on your projection.</strong> The
+              typical simulated future now follows your plan&rsquo;s own expected
+              returns, each account swings with its own stock share, and
+              inflation varies too. Historical mode replays every year since 1928
+              once. Success rates move as a result &mdash; in either direction.
+            </li>
+          </ul>
+
+          <h3 class="mt-6 text-base font-bold text-slate-900">New</h3>
+          <ul>
+            <li><strong>A spouse&rsquo;s employer health plan</strong> can cover the household until they retire, and a spouse who works on keeps contributing to their own accounts.</li>
+            <li><strong>Charitable giving:</strong> from 70&frac12; it&rsquo;s paid straight from your IRAs as qualified charitable distributions &mdash; not income, and it counts toward your required minimum distributions.</li>
+            <li><strong>Long-term care:</strong> add periods of care; your HSA pays first, and medical costs above 7.5% of income are deducted when itemizing beats the standard deduction.</li>
+            <li><strong>0% capital-gains harvesting</strong> in low-income years, so those gains are never taxed later.</li>
+            <li><strong>A Social Security shortfall option:</strong> benefits cut to 78% from 2033, the Trustees&rsquo; latest projection if Congress doesn&rsquo;t act.</li>
+            <li><strong>County and city income taxes:</strong> all 24 Maryland jurisdictions, all 92 Indiana counties, and Portland-area Metro and Multnomah County taxes &mdash; plus your own rate for anywhere else.</li>
+            <li><strong>Each account&rsquo;s stock share</strong> (edit an account &rarr; Advanced), used by Monte Carlo and the historical stress tests.</li>
+            <li><strong>A fan chart</strong> on the Monte Carlo card: the spread of outcomes year by year through retirement.</li>
+            <li><strong>SEPP fixed annuitization</strong> now uses the IRS mortality rates instead of the amortization formula.</li>
+          </ul>
+
+          <h3 class="mt-6 text-base font-bold text-slate-900">Fixed</h3>
+          <ul>
+            <li>If you&rsquo;re already retired, the plan starts today. It used to restart at your original retirement age, replaying years that had already happened.</li>
+            <li>The ACA income cap counts all of your income &mdash; pensions, Social Security, interest, dividends &mdash; not just withdrawals.</li>
+            <li>Below the poverty line, the plan shows Medicaid (or the full premium in states that didn&rsquo;t expand it) instead of a free marketplace plan.</li>
+            <li>Loan payments inside your spending stay fixed in dollars and end exactly at payoff.</li>
+            <li>Capital losses reduce income by at most $3,000 a year, with the rest carried forward.</li>
+            <li>A blank cost basis means no built-in gain on every account, for savers and retirees alike.</li>
+          </ul>
+
+          <p class="mt-5">
+            A <strong>&ldquo;What&rsquo;s changed&rdquo;</strong> card on Mission
+            Control walks through this once after you update.
+            <strong>Using <a href="ai-beta.html">Retirology for AI apps</a>?</strong>
+            It runs the same engine and has every new option; plans you save there
+            for the desktop app need 2026.1.0 or later.
+          </p>
+          <p class="mt-3">
+            Download 2026.1.0 from your
+            <a href="https://app.lemonsqueezy.com/my-orders">Lemon Squeezy customer portal</a>
+            and install over your existing copy. Your saved plans are safe:
+            your data lives outside the app.
           </p>
         </article>
 
