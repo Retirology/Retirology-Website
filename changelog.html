@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <title>Changelog — Retirology</title>
-  <meta name="description" content="Every Retirology release: new features, tax-law updates and fixes — all free for customers. Latest: 2026.1.0 — healthcare inflation, county taxes, charitable giving, long-term care and a rebuilt Monte Carlo." />
+  <title>Changelog | Retirology</title>
+  <meta name="description" content="Every Retirology release: new features, tax-law updates and fixes, all free for customers. Latest: 2027.0.0, a redesigned app with the 2027 tax law." />
   <link rel="canonical" href="https://retirology.app/changelog.html" />
 
   <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico" />
@@ -14,16 +14,16 @@
   <link rel="manifest" href="assets/favicon/site.webmanifest" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Changelog — Retirology" />
-  <meta property="og:description" content="Every Retirology release: new features, tax-law updates and fixes — all free for customers." />
+  <meta property="og:title" content="Changelog | Retirology" />
+  <meta property="og:description" content="Every Retirology release: new features, tax-law updates and fixes, all free for customers." />
   <meta property="og:url" content="https://retirology.app/changelog.html" />
   <meta property="og:image" content="https://retirology.app/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://retirology.app/assets/og-image.png" />
 
   <!-- site:css -->
-  <link rel="stylesheet" href="styles/site.css?v=fd34d4ee8e" />
-  <link rel="stylesheet" href="styles/custom.css?v=84dc888ddd" />
+  <link rel="stylesheet" href="styles/site.css?v=c3944b8049" />
+  <link rel="stylesheet" href="styles/custom.css?v=9e8c772a0a" />
   <!-- /site:css -->
 </head>
 <body class="bg-white text-slate-900">
@@ -72,7 +72,8 @@
         <p class="text-sm font-semibold uppercase tracking-wider text-brand-green">Release notes</p>
         <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight">Changelog</h1>
         <p class="mt-4 text-lg text-slate-600 max-w-2xl">
-          Every release — patches, new features, and annual updates — is free for all customers, delivered through the Lemon Squeezy customer portal.
+          <!-- refresh: distribution (say how updates arrive once automatic updates ship) -->
+          Every release, from fixes to each year&rsquo;s new version, is free for everyone who has bought Retirology.
         </p>
       </div>
     </section>
@@ -100,6 +101,99 @@
             the annual versions you might once have paid to upgrade to are now
             free. Re-download the latest build anytime from your
             <a href="https://app.lemonsqueezy.com/my-orders">Lemon Squeezy customer portal</a>.
+          </p>
+        </article>
+
+        <!-- refresh: set the release date and the update instructions once distribution is final -->
+        <article id="v2027-0-0" class="scroll-mt-24">
+          <div class="flex flex-wrap items-baseline gap-3 border-b border-slate-200 pb-3">
+            <h2 class="!mt-0 !mb-0 text-2xl font-extrabold tracking-tight text-slate-900">2027.0.0</h2>
+            <span class="text-sm text-slate-500">January 2027</span>
+            <span class="inline-flex items-center text-xs font-bold uppercase tracking-widest text-white bg-brand-green px-2 py-0.5 rounded-full">Annual release</span>
+          </div>
+
+          <p class="mt-5">
+            <strong>A redesigned app with the 2027 tax law.</strong> Everything
+            now starts from one dashboard, each part of your plan opens into its
+            own panel, and every figure is in today&rsquo;s dollars. Free for
+            everyone who has bought Retirology.
+          </p>
+
+          <h3 class="mt-6 text-base font-bold text-slate-900">Why your numbers changed</h3>
+          <ul>
+            <li>
+              <strong>2027 tax law.</strong> Federal brackets, deductions and
+              contribution limits, ACA and Medicare figures, and the rules for
+              all 50 states and DC are updated to 2027.
+            </li>
+            <li>
+              <strong>Medicaid is no longer assumed.</strong> From 2027,
+              Medicaid in expansion states requires 80 hours a month of work,
+              school or volunteering. Plans now keep income at or above the
+              Medicaid line and stay on a marketplace plan. To go back, turn on
+              &ldquo;Count on Medicaid in low-income years&rdquo; in Household
+              &rarr; Healthcare.
+            </li>
+            <li>
+              <strong>Each simulated future runs from today to the end.</strong>
+              The saving years of each future now build its own retirement
+              balance, and its retirement runs from there. The headline is the
+              share of futures in which the money lasts, and reaching your FI
+              target is shown separately with the typical age. A plan that
+              misses the target on time but still lasts now counts as lasting,
+              so the odds move for many plans, up or down.
+            </li>
+            <li>
+              <strong>One FI age.</strong> The &ldquo;typically reaches the
+              target at&rdquo; age only counted the futures that got there in
+              time, so it was too early. It now counts every future, and the FI
+              age is the same everywhere in the app.
+            </li>
+            <li>
+              <strong>Long-term care is spent.</strong> Care costs were being
+              reinvested in the year they were paid. Plans with long-term care,
+              or with a spouse working after you retire, end lower now.
+            </li>
+            <li>
+              <strong>Healthcare costs are exact.</strong> Some early-retirement
+              years kept a premium a few hundred dollars too high, so some plans
+              end a little higher.
+            </li>
+            <li>
+              <strong>Three smaller changes.</strong> A working spouse&rsquo;s
+              Social Security tax stops at the yearly wage cap. Alaska and Hawaii
+              use their own, higher poverty lines for marketplace subsidies. From
+              65, the HSA pays a typical Part D premium tax-free as well as
+              Part B.
+            </li>
+          </ul>
+
+          <h3 class="mt-6 text-base font-bold text-slate-900">New</h3>
+          <ul>
+            <li><strong>One dashboard.</strong> Every part of your plan is a widget you can open for the full view. Household and Settings are at the top right, and &larr; Dashboard or Esc brings you back.</li>
+            <li><strong>Your strategy, year by year.</strong> Pick any year to see what to do in it: which accounts to draw from and how much, whether to convert to Roth, and the income limit to stay under, each with the reason.</li>
+            <li><strong>Accumulation summary.</strong> What you save each year and how it grows, in one place, with the gap between your projected portfolio and your FI target, and what&rsquo;s left to save.</li>
+            <li><strong>Compare starts with the result.</strong> Whether the money lasts, FI age, net worth at the end and lifetime tax come first, and a one-line summary says what each plan does better.</li>
+            <li><strong>Household saves as you go.</strong> There&rsquo;s no Save button: each change is saved a moment after you make it.</li>
+            <li><strong>Change since your last update.</strong> When you update a balance, the app shows how much it moved.</li>
+            <li><strong>Reorder your scenarios</strong> in Settings, and the tabs at the top follow.</li>
+            <li><strong>Search with &#8984;K</strong> (Ctrl+K on Windows and Linux), and a glossary of the terms the app uses.</li>
+            <li><strong>Everything in today&rsquo;s dollars,</strong> including the cash-flow view and the year-by-year table. Hover a year in the table for that year&rsquo;s own dollars.</li>
+            <li><strong>A new logo</strong> and a dark design throughout.</li>
+          </ul>
+
+          <h3 class="mt-6 text-base font-bold text-slate-900">Intel Macs</h3>
+          <p>
+            2027 is the last year of updates for Intel Macs, and support ends in
+            August 2027. The app keeps working on them after that, but won&rsquo;t
+            receive new versions.
+          </p>
+
+          <p class="mt-5">
+            A <strong>&ldquo;What&rsquo;s changed&rdquo;</strong> note at the
+            top of the dashboard goes through this once after you update, and
+            the notes stay in Settings &rarr; About. Your saved plans carry over:
+            your data is kept outside the app.
           </p>
         </article>
 
@@ -846,7 +940,7 @@
             <img src="assets/logo.png" alt="" width="28" height="28" />
             <span class="font-bold tracking-tight text-slate-900">Retirology</span>
           </a>
-          <p class="mt-3 leading-relaxed">Retirement and FIRE planning software for your desktop. Buy once, every update free.</p>
+          <p class="mt-3 leading-relaxed">Retirement and FIRE planning software for macOS, Windows and Linux. Buy once and every update is free.</p>
         </div>
         <div>
           <p class="font-semibold text-slate-900">Product</p>
@@ -890,7 +984,7 @@
         </div>
       </div>
       <p class="mt-10 pt-6 border-t border-slate-200 text-xs text-slate-500 leading-relaxed max-w-3xl">
-        © 2026 Retirology. Retirology is an educational tool. Nothing in the app or on this site is financial, tax, or legal advice — consult a licensed professional for your specific situation.
+        © 2026 Retirology. Retirology is an educational tool. Nothing in the app or on this site is financial, tax or legal advice. For advice on your situation, talk to a licensed professional.
       </p>
     </div>
   </footer>

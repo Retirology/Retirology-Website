@@ -299,3 +299,6 @@ summary:focus-visible {
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }
 }
+
+/* No one-word last lines in running text or headings. */
+p, li, dd, figcaption, h1, h2, h3, summary span { text-wrap: pretty; }

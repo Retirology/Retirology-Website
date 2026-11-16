@@ -109,7 +109,7 @@ def footer(root: str) -> str:
             <img src="{root}assets/logo.png" alt="" width="28" height="28" />
             <span class="font-bold tracking-tight text-slate-900">Retirology</span>
           </a>
-          <p class="mt-3 leading-relaxed">Retirement and FIRE planning software for your desktop. Buy once, every update free.</p>
+          <p class="mt-3 leading-relaxed">Retirement and FIRE planning software for macOS, Windows and Linux. Buy once and every update is free.</p>
         </div>
 {col("Product", [("Features", "index.html#features"), ("Pricing", "index.html#pricing"), ("Changelog", "changelog.html"), ("AI beta", "ai-beta.html"), ("Privacy", "privacy.html")])}
 {col("Guides", [("Roth conversion ladder", "guides/roth-conversion-ladder.html"), ("ACA subsidy cliff", "guides/aca-subsidy-cliff.html"), ("Rule of 55 vs. 72(t)", "guides/rule-of-55-vs-72t.html"), ("Monte Carlo success rates", "guides/monte-carlo-success-rate.html"), ("Your FI number", "guides/fi-number.html")])}
@@ -117,7 +117,7 @@ def footer(root: str) -> str:
 {col("Compare", [("All alternatives", "alternatives/"), ("ProjectionLab", "alternatives/projectionlab.html"), ("Boldin", "alternatives/boldin.html"), ("MaxiFi Planner", "alternatives/maxifi.html"), ("Contact", "mailto:contact@retirology.app")]).replace(f'href="{root}mailto:', 'href="mailto:')}
       </div>
       <p class="mt-10 pt-6 border-t border-slate-200 text-xs text-slate-500 leading-relaxed max-w-3xl">
-        © {TODAY.year} Retirology. Retirology is an educational tool. Nothing in the app or on this site is financial, tax, or legal advice — consult a licensed professional for your specific situation.
+        © {TODAY.year} Retirology. Retirology is an educational tool. Nothing in the app or on this site is financial, tax or legal advice. For advice on your situation, talk to a licensed professional.
       </p>
     </div>
   </footer>"""
@@ -261,10 +261,10 @@ def cta(heading: str, text: str) -> str:
           <p class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{heading}</p>
           <p class="mt-3 text-slate-600 leading-relaxed">{text}</p>
           <div class="mt-5 flex flex-wrap gap-3">
-            <a href="{{{{root}}}}index.html#pricing" class="inline-flex items-center gap-2 rounded-lg btn-brand-gradient text-white font-semibold px-5 py-3 no-underline">Buy Retirology — $19+ once</a>
-            <a href="{{{{root}}}}index.html#features" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold px-5 py-3 hover:bg-slate-50 no-underline">See what it models</a>
+            <a href="{{{{root}}}}index.html#pricing" class="inline-flex items-center gap-2 rounded-lg btn-brand-gradient text-white font-semibold px-5 py-3 no-underline">Buy Retirology, from $19</a>
+            <a href="{{{{root}}}}index.html#features" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold px-5 py-3 hover:bg-slate-50 no-underline">See the features</a>
           </div>
-          <p class="mt-4 text-sm text-slate-500">macOS, Windows and Linux. No account, no subscription — your data never leaves your computer.</p>
+          <p class="mt-4 text-sm text-slate-500">macOS, Windows and Linux. No account or subscription, and your data stays on your computer.</p>
         </aside>"""
 
 
@@ -369,7 +369,7 @@ def state_faq(d: dict) -> list[tuple[str, str]]:
         text = " ".join(bullets)
         if all("fully exempt" in x and "income up to" not in x for x in bullets):
             m = re.search(r"from age ([\d½]+)", text)
-            return (f"Not from age {m.group(1)} — before then, yes. " if m else "No. ") + text
+            return (f"Not from age {m.group(1)}. Before then, yes. " if m else "No. ") + text
         return "Partly. " + text
 
     ret_plan = [x for x in c["retirement"] if any(k in x for k in ("401(k)", "IRA", "Retirement income"))]
@@ -441,10 +441,10 @@ def examples_html(d: dict, ranks: dict) -> str:
     rank, tied = ranks[d["code"]]
     couple = d["examples"]["couple67"]["state_tax"]
     if couple == 0:
-        rank_text = f"That couple would owe nothing in {n} — one of {tied} states (counting DC) where they'd pay $0."
+        rank_text = f"That couple would owe nothing in {n}, one of {tied} states (counting DC) where they'd pay $0."
     else:
         rank_text = f"For the retired couple, {n} ranks {ordinal(rank)} lowest of the 50 states and DC."
-    return f"""        <h2>What retirees actually pay in {n}: three examples</h2>
+    return f"""        <h2>What retirees pay in {n}: three examples</h2>
         <p>Calculated with Retirology's tax engine under 2026 law, using each state's standard deduction, its retirement breaks and the 2026 federal rules for how much Social Security is taxable. {rank_text}</p>
         <div class="table-wrap">
           <table>
@@ -454,7 +454,7 @@ def examples_html(d: dict, ranks: dict) -> str:
             </tbody>
           </table>
         </div>
-        <p class="text-sm text-slate-500">State income tax only — before local taxes, property tax relief and credits not listed above. Federal income tax is extra and the same in every state.</p>"""
+        <p class="text-sm text-slate-500">State income tax only, before local taxes, property tax relief and credits not listed above. Federal income tax is extra and the same in every state.</p>"""
 
 
 EARLY_AGES = (50, 55, 60, 62, 65)
@@ -463,7 +463,7 @@ EARLY_AMOUNT = 40_000
 
 def early_figures(d: dict) -> dict:
     """{kind: {age: state tax}} on $40,000 of IRA, 401(k) or Roth-conversion income for a single
-    person with no other income — where a state's age-based breaks show up."""
+    person with no other income, which is where a state's age-based breaks show up."""
     out = {}
     for kind in ("ira", "plan", "conversion"):
         out[kind] = {a: compute({"status": "single", "people": [{"age": a, kind: EARLY_AMOUNT}], "gains": 0},
@@ -525,7 +525,7 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
     rank, tied = ranks[d["code"]]
     friendly = (f"It depends on your income, but for a retired couple, both 67, with {money(couple['total_income'])} of "
                 f"income (Social Security, IRA and 401(k) withdrawals and dividends), "
-                + (f"{n} income tax is $0 — one of {tied} states (counting DC) where they'd pay nothing."
+                + (f"{n} income tax is $0, one of {tied} states (counting DC) where they'd pay nothing."
                    if couple["state_tax"] == 0 else
                    f"{n} income tax is about {money(couple['state_tax'])}, the {ordinal(rank)} lowest of the 50 states and DC."))
     faq = state_faq(d) + [
@@ -540,7 +540,7 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
     description = (f"{n} retirement taxes for 2026: {rate_short}" + (f"; {ss_short}" if ss_short else "")
                    + ". How it treats IRAs, pensions and Roth conversions, with examples.")
     lede = (f"{rate_sentence(d)} Here's how {n} treats Social Security, retirement-account withdrawals, pensions and "
-            f"Roth conversions in 2026 — and what that means in dollars: a retired couple, both 67, with "
+            f"Roth conversions in 2026. For example, a retired couple, both 67, with "
             f"{money(couple['total_income'])} of income pays "
             + (f"<strong class=\"text-slate-900\">nothing</strong> in {n} income tax." if couple["state_tax"] == 0 else
                f"about <strong class=\"text-slate-900\">{money(couple['state_tax'])}</strong> in {n} income tax."))
@@ -572,7 +572,7 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
         </div>"""
         else:
             items = "        <ul>\n" + "\n".join(
-                f"          <li>{esc(l['name'])} — {rate_of(l)}</li>" for l in locs) + "\n        </ul>"
+                f"          <li>{esc(l['name'])}: {rate_of(l)}</li>" for l in locs) + "\n        </ul>"
         loc_html = f"""        <h2>Local income taxes</h2>
         <p>{"Every county in " + n + " charges" if len(locs) > 8 else "Some places in " + n + " charge"} a local
         income tax on top of the state's (2026 rates; "graduated" means rates or thresholds that rise with income).
@@ -612,14 +612,14 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
 {loc_html}
 
 {cta(f"See your own {esc(n)} tax, year by year",
-     f"Retirology applies {esc(n)}'s rules to every year of your retirement — the age-based breaks, Social Security, Roth conversions and capital gains — alongside federal tax, ACA subsidies and Medicare IRMAA. Move states in one click to compare.")}
+     f"Retirology applies {esc(n)}'s rules to every year of your retirement, including the age-based breaks and how it taxes Social Security, Roth conversions and capital gains, along with federal tax, ACA subsidies and Medicare IRMAA. Change the state to compare.")}
 
         <h2>Sources</h2>
         <p>Rates and rules for the 2026 tax year, from Retirology's state tax data (reviewed {REVIEWED}):</p>
         <ul>
 {srcs}
         </ul>
-        <p class="text-sm text-slate-500">This page explains state tax rules in general terms. It isn't tax advice — check your state's official instructions or a tax professional for your situation.</p>
+        <p class="text-sm text-slate-500">This page explains state tax rules in general terms. It isn't tax advice. For your situation, check your state's official instructions or ask a tax professional.</p>
 
         <h2>Other states</h2>
         <div class="not-prose flex flex-wrap gap-2 text-sm text-slate-600">
@@ -668,7 +668,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
     faq = [
         ("Which states don't tax retirement income?",
          f"{len(none)} states have no income tax at all: {', '.join(s['state'] for s in none)}. "
-         f"Several income-tax states also exempt most retirement income — for the example couple below, "
+         f"Several income-tax states also exempt most retirement income. For the example couple below, "
          f"{len(zero_couple) - len(none)} more ({', '.join(s['state'] for s in zero_couple if not no_tax(s))}) collect nothing."),
         ("Which states tax Social Security in 2026?",
          f"{51 - len(ss_free)} states can tax some Social Security in 2026: "
@@ -680,7 +680,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
     ]
     trail = [("Home", ""), ("Retirement taxes by state", path)]
     lede = ("How all 50 states and DC tax Social Security, 401(k) and IRA withdrawals, pensions and Roth conversions "
-            "in 2026 — with what a typical retired couple actually pays in each.")
+            "in 2026, and what a typical retired couple pays in each.")
     body = f"""{hero(trail, "2026 state tax guide", "How every state taxes retirement income", lede,
                  f"Updated {REVIEWED} · 2026 tax year · {len(states)} jurisdictions")}
 
@@ -693,7 +693,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
         </div>
 
         <h2>Every state, side by side</h2>
-        <p>The last column is the state income tax for a retired couple, both 67, with $48,000 of Social Security, $40,000 drawn from IRAs and 401(k)s, and $10,000 of qualified dividends — $98,000 in all. Calculated with Retirology's tax engine under 2026 law. Click a column to sort; click a state for its full rules and more examples.</p>
+        <p>The last column is the state income tax for a retired couple, both 67, with $48,000 of Social Security, $40,000 drawn from IRAs and 401(k)s, and $10,000 of qualified dividends, $98,000 in all. Calculated with Retirology's tax engine under 2026 law. Click a column to sort; click a state for its full rules and more examples.</p>
         <div class="table-wrap">
           <table id="states">
             <thead><tr><th><button type="button" data-sort="name">State</button></th><th>Income tax</th><th>Social Security</th><th>Retirement income break</th><th class="num"><button type="button" data-sort="tax">Couple pays</button></th></tr></thead>
@@ -702,7 +702,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
             </tbody>
           </table>
         </div>
-        <p class="text-sm text-slate-500">State income tax only, before local taxes. "Partial exclusion" means a capped amount, an age requirement, or an income limit — see each state's page.</p>
+        <p class="text-sm text-slate-500">State income tax only, before local taxes. "Partial exclusion" means a capped amount, an age requirement or an income limit; each state's page has the details.</p>
 
         <h2>Lowest-tax income-tax states for retirees</h2>
         <p>Among states that do have an income tax, these charged the example couple the least: {", ".join(f'<a href="{s["slug"]}.html">{s["state"]}</a> ({money(s["examples"]["couple67"]["state_tax"])})' for s in cheapest[:8])}.</p>
@@ -711,16 +711,16 @@ def state_hub(states: list[dict], ranks: dict) -> None:
         <p>States don't just differ in rates. What matters most for retirees is which income each state counts:</p>
         <ul>
           <li><strong>Social Security.</strong> Most states don't tax it at all. A handful tax it only above an income limit or before a certain age.</li>
-          <li><strong>Retirement-account withdrawals and pensions.</strong> Many states exclude some or all of it, often only from age 55, 59½, 62 or 65 — so an early retiree can pay far more than a 67-year-old with the same income.</li>
+          <li><strong>Retirement-account withdrawals and pensions.</strong> Many states exclude some or all of it, often only from age 55, 59½, 62 or 65, so an early retiree can pay far more than a 67-year-old with the same income.</li>
           <li><strong>Roth conversions.</strong> A conversion is income in the year you make it. States that exclude "retirement income" sometimes include conversions in that break, and sometimes don't.</li>
           <li><strong>Capital gains.</strong> Most states tax gains like wages; a few exclude part of them or cap the rate.</li>
         </ul>
-        <p>That's why the right state can be worth thousands a year — and why the answer depends on your age and the mix of your income, not just the headline rate.</p>
+        <p>So the choice of state can be worth thousands a year, and the answer depends on your age and the mix of your income as well as the headline rate.</p>
 
 {faq_html(faq, "Questions about state retirement taxes")}
 
 {cta("Compare states with your own plan",
-     "Retirology applies your state's 2026 rules to every year of your retirement — exclusions by age, Social Security, Roth conversions and capital gains — together with federal tax, ACA subsidies and IRMAA. Switch states to see the lifetime difference.")}
+     "Retirology applies your state's rules to every year of your retirement, including exclusions by age and how it taxes Social Security, Roth conversions and capital gains, along with federal tax, ACA subsidies and IRMAA. Change the state to see the difference over your lifetime.")}
 
         <p class="text-sm text-slate-500 mt-10">General information about 2026 state tax rules, not tax advice. Each state page lists its sources.</p>
       </div>
@@ -850,7 +850,7 @@ def build_section(folder: str, section_name: str, active: str, hub_title: str, h
 
 {faq_html(faq) if faq else ""}
 
-{cta(meta.get("cta_heading", "Model this for your own plan"), meta.get("cta_text", "Retirology runs your whole plan year by year — taxes, Roth conversions, ACA subsidies, Social Security and Monte Carlo — on your own computer."))}
+{cta(meta.get("cta_heading", "Model this for your own plan"), meta.get("cta_text", "Retirology runs your whole plan year by year on your own computer, with taxes, Roth conversions, ACA subsidies, Social Security and Monte Carlo."))}
 
         <h2>Keep reading</h2>
         <ul>
@@ -936,7 +936,7 @@ if __name__ == "__main__":
         "guides", "Guides", "guides",
         hub_title="Early Retirement & FIRE Planning Guides | Retirology",
         hub_h1="Guides to planning an early retirement",
-        hub_lede="Plain-English explanations of the moves that matter most when you retire early: getting at retirement money before 59½, keeping health insurance affordable, and knowing how much is enough.",
+        hub_lede="Plain-English explanations of what matters most when you retire early: reaching retirement money before 59½, keeping health insurance affordable, and working out how much is enough.",
         hub_description="Plain-English guides to Roth conversion ladders, the ACA subsidy cliff, the Rule of 55 and 72(t), Monte Carlo success rates and your FI number.",
         eyebrow="Guides",
     )
@@ -944,7 +944,7 @@ if __name__ == "__main__":
         "alternatives", "Compare", "compare",
         hub_title="Retirology vs. ProjectionLab, Boldin & Other Planners",
         hub_h1="How Retirology compares",
-        hub_lede="Honest side-by-sides with the retirement planners and budgeting apps people usually weigh it against — what each costs, where your data lives, and when the other tool is the better pick.",
+        hub_lede="Retirology next to the retirement planners and budgeting apps people usually consider: what each costs, where your data is kept, and when the other tool is the better choice.",
         hub_description="Retirology compared with ProjectionLab, Boldin, MaxiFi, Pralana, Empower, Monarch, YNAB and free FIRE calculators: pricing, privacy and features.",
         eyebrow="Compare",
     )
