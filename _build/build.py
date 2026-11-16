@@ -915,6 +915,33 @@ def sync_static_pages() -> None:
         p.write_text(s)
 
 
+# ─────────────────────────── image cache-busting ───────────────────────────
+
+ASSET_REF = re.compile(r'((?:screenshots/[\w-]+\.webp)|(?:assets/logo(?:large)?\.png)|(?:assets/favicon/[\w.-]+\.(?:png|ico|svg)))(\?v=[0-9a-f]+)?')
+
+
+def bust_image_caches() -> None:
+    """Append ?v=<content hash> to every screenshot, logo and favicon link,
+    so a replaced image (same file name) never shows from a browser's cache
+    (2026-11-16: the 2027 screenshots showed as the 2026 ones)."""
+    hashes: dict[str, str] = {}
+
+    def tag(m: re.Match) -> str:
+        rel = m.group(1)
+        if rel not in hashes:
+            f = SITE_DIR / rel
+            hashes[rel] = hashlib.sha256(f.read_bytes()).hexdigest()[:10] if f.exists() else ""
+        return rel + (f"?v={hashes[rel]}" if hashes[rel] else "")
+
+    for p in SITE_DIR.rglob("*.html"):
+        if "_build" in p.parts or "node_modules" in p.parts:
+            continue
+        s = p.read_text()
+        t = ASSET_REF.sub(tag, s)
+        if t != s:
+            p.write_text(t)
+
+
 # ─────────────────────────────── sitemap ───────────────────────────────
 
 def build_sitemap() -> None:
@@ -948,5 +975,6 @@ if __name__ == "__main__":
         eyebrow="Compare",
     )
     sync_static_pages()
+    bust_image_caches()
     build_sitemap()
     print(f"built {len(SITEMAP)} pages + sitemap")
