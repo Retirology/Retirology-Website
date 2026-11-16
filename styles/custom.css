@@ -302,3 +302,13 @@ summary:focus-visible {
 
 /* No one-word last lines in running text or headings. */
 p, li, dd, figcaption, h1, h2, h3, summary span { text-wrap: pretty; }
+
+/* Homepage hero: the dashboard screenshot in a glass frame with a teal/blue glow. */
+.hero-frame {
+  padding: 10px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 40px 120px -30px rgba(43, 212, 180, 0.35), 0 20px 60px -20px rgba(61, 139, 255, 0.35);
+}
+@media (max-width: 640px) { .hero-frame { padding: 6px; border-radius: 16px; } }
