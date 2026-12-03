@@ -548,13 +548,19 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
         (f"Is {n} tax-friendly for retirees?", friendly),
         (f"Does {n} tax retirement income if I retire early?", early_summary(d)),
     ]
-    title = f"{n} Retirement Taxes ({Y}): Social Security, IRAs & Pensions | Retirology"
-    first = d["bullets"][0].rstrip(".")
-    rate_short = "no income tax" if no_tax(d) else first[0].lower() + first[1:]
-    ss_short = {"Not taxed": "Social Security isn't taxed", "Partly exempt": "Social Security is partly exempt",
-                "Taxed": "Social Security is taxed"}.get(ss_cell(d), "")
-    description = (f"{n} retirement taxes for {Y}: {rate_short}" + (f"; {ss_short}" if ss_short else "")
-                   + ". How it treats IRAs, pensions and Roth conversions, with examples.")
+    # The title asks what searchers ask ("does New Jersey tax Social
+    # Security"); the description opens with this state's answer.
+    nm = "the District of Columbia" if d["code"] == "DC" else n   # mid-sentence
+    title = f"Does {nm} Tax Social Security and Retirement Income? ({Y}) | Retirology"
+    if no_tax(d):
+        description = (f"No: {n} has no state income tax, so Social Security, IRAs, 401(k)s and pensions aren't taxed "
+                       f"by the state. What that means for early retirees and Roth conversions in {Y}.")
+    else:
+        ss_bullet = (c["ss"][0] if c["ss"] else "Social Security isn't taxed.").rstrip(".")
+        answer = {"Not taxed": f"No: {nm} doesn't tax Social Security. {rate_sentence(d)}",
+                  "Taxed": f"Yes: {nm} taxes Social Security as on your federal return. {rate_sentence(d)}"}.get(
+            ss_cell(d), f"Partly. {ss_bullet}. {rate_sentence(d)}")
+        description = f"{answer} How {nm} taxes IRAs, 401(k)s, pensions and Roth conversions in {Y}, with examples."
     lede = (f"{rate_sentence(d)} Here's how {n} treats Social Security, retirement-account withdrawals, pensions and "
             f"Roth conversions in {Y}. For example, a retired couple, both 67, with "
             f"{money(couple['total_income'])} of income pays "
@@ -825,7 +831,78 @@ def _sepp_lock_in() -> str:
     return _table(["Age at first payment", "Payments must continue until age", "Years locked in"], rows)
 
 
+def _sepp_calculator() -> str:
+    """An interactive 72(t) calculator. The app's own Single Life table and
+    mortality rates are embedded as data and the three formulas are ported
+    line for line from calculators.calculate_sepp_limit, so the page gives
+    the same payments as the app (the build checks a grid of them)."""
+    le = [taxcalc.sepp_life_expectancy(a) for a in range(0, 120)]
+    qx = list(taxcalc.calculators.MORTALITY_RATES)
+    return f"""<div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="sepp-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Account balance
+              <input id="sc-bal" type="number" inputmode="decimal" min="0" step="1000" value="500000" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Age at first payment
+              <input id="sc-age" type="number" inputmode="numeric" min="18" max="90" step="1" value="50" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Interest rate (%)
+              <input id="sc-rate" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="5" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+          </form>
+          <div class="table-wrap mt-5">
+            <table>
+              <thead><tr><th>IRS method</th><th class="num">Yearly</th><th class="num">Monthly</th></tr></thead>
+              <tbody>
+                <tr><td>Fixed amortization</td><td class="num" id="sc-am">–</td><td class="num" id="sc-am-m">–</td></tr>
+                <tr><td>Fixed annuitization</td><td class="num" id="sc-an">–</td><td class="num" id="sc-an-m">–</td></tr>
+                <tr><td>RMD method (first year)</td><td class="num" id="sc-rmd">–</td><td class="num" id="sc-rmd-m">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-slate-600" id="sc-lock" aria-live="polite"></p>
+          <p class="mt-2 text-xs text-slate-500">The RMD method is recalculated each year from the balance. Single Life Expectancy table; the rate can be up to the greater of 5% or 120% of the federal mid-term rate. Same formulas as Retirology's planning engine. An estimate, not tax advice.</p>
+        </div>
+        <script>
+          // 72(t) SEPP payments (Notice 2022-6), ported from Retirology's engine.
+          (function () {{
+            var LE = {json.dumps(le)};
+            var QX = {json.dumps(qx)};
+            function lifeExp(age) {{ var a = Math.floor(age); if (a >= 120) return 1; if (a < 0) a = 0; return LE[a]; }}
+            function annuityFactor(age, i) {{
+              var v = 1 / (1 + i), alive = 1, f = 0, t = 0;
+              for (var a = Math.max(0, Math.floor(age)); a < QX.length; a++, t++) {{ f += alive * Math.pow(v, t); alive *= 1 - QX[a]; }}
+              return f;
+            }}
+            function sepp(bal, age, method, i) {{
+              var n = lifeExp(age);
+              if (method === "RMD") return bal / n;
+              if (method === "Amortization") {{ if (i === 0) return bal / n; var g = Math.pow(1 + i, n); return bal * (i * g) / (g - 1); }}
+              return bal / annuityFactor(age, i);
+            }}
+            window.retirologySepp = sepp;
+            var $ = function (id) {{ return document.getElementById(id); }};
+            var fmt = function (v) {{ return "$" + Math.round(v).toLocaleString("en-US"); }};
+            function update() {{
+              var bal = parseFloat($("sc-bal").value), age = parseFloat($("sc-age").value), i = parseFloat($("sc-rate").value) / 100;
+              var ok = bal > 0 && age >= 18 && age <= 90 && i >= 0 && i <= 0.12;
+              [["sc-am", "Amortization"], ["sc-an", "Annuitization"], ["sc-rmd", "RMD"]].forEach(function (m) {{
+                var y = ok ? sepp(bal, age, m[1], i) : NaN;
+                $(m[0]).textContent = ok ? fmt(y) : "–"; $(m[0] + "-m").textContent = ok ? fmt(y / 12) : "–";
+              }});
+              if (ok) {{
+                var end = Math.max(age + 5, 59.5), yrs = end - age;
+                $("sc-lock").textContent = "Payments must continue unchanged until age " + (end === 59.5 ? "59½" : end) + ", " + (yrs % 1 ? yrs.toFixed(1) : yrs) + " years from the first payment.";
+              }} else {{ $("sc-lock").textContent = "Enter a balance, an age from 18 to 90 and a rate up to 12%."; }}
+            }}
+            ["sc-bal", "sc-age", "sc-rate"].forEach(function (id) {{ $(id).addEventListener("input", update); }});
+            update();
+          }})();
+        </script>"""
+
+
 COMPUTED = {
+    "sepp_calculator": _sepp_calculator,
     "sepp_by_age": _sepp_by_age,
     "sepp_by_rate": _sepp_by_rate,
     "sepp_balance_needed": _sepp_balance_needed,
