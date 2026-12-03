@@ -1,8 +1,8 @@
 {
-  "version": "2026.1.0",
-  "major": "2026",
-  "released_at": "2026-11-11T00:00:00Z",
-  "major_upgrade_url":       "https://app.lemonsqueezy.com/my-orders",
-  "minor_update_portal_url": "https://app.lemonsqueezy.com/my-orders",
-  "release_notes_url":       "https://retirology.app/changelog.html#v2026-1-0"
+  "version": "2027.0.0",
+  "major": "2027",
+  "released_at": "2026-12-03T00:00:00Z",
+  "major_upgrade_url":       "https://download.retirology.app",
+  "minor_update_portal_url": "https://download.retirology.app",
+  "release_notes_url":       "https://retirology.app/changelog.html#v2027-0-0"
 }
