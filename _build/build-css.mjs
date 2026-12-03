@@ -4,12 +4,13 @@
 // frontend (../Retirology_App/frontend/node_modules) — no npm here.
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = join(here, "..");
-const appFrontend = join(site, "..", "Retirology_App", "frontend");
+// RETIROLOGY_APP_DIR overrides the app checkout (e.g. ../Retirology_App_2027).
+const appFrontend = join(resolve(process.env.RETIROLOGY_APP_DIR || join(site, "..", "Retirology_App")), "frontend");
 const require = createRequire(join(appFrontend, "package.json"));
 const { compile, optimize } = require("@tailwindcss/node");
 const { Scanner } = require("@tailwindcss/oxide");

@@ -69,10 +69,9 @@
       <div class="mx-auto max-w-3xl px-4 sm:px-6 pt-14 sm:pt-20 pb-8">
         <p class="text-sm font-semibold uppercase tracking-wider text-brand-green">Privacy statement</p>
         <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight">Privacy</h1>
-        <!-- refresh: distribution (update the date, the update-check section and the payment processor when automatic updates and Stripe ship) -->
-        <p class="mt-4 text-slate-500 text-sm">Last updated: 2026-10-10</p>
+        <p class="mt-4 text-slate-500 text-sm">Last updated: 2026-12-03</p>
         <p class="mt-6 text-lg text-slate-700 leading-relaxed">
-          Retirology is an app that runs on your own computer. Your financial data is never sent to us, so we have no servers that store it. This page explains where your data is kept, the one network request the app makes, and what to do if you find anything that doesn't match this statement.
+          Retirology is an app that runs on your own computer. Your financial data is never sent to us, so we have no servers that store it. This page explains where your data is kept, the two update requests the app makes, what buying and downloading involve, and what to do if you find anything that doesn't match this statement.
         </p>
       </div>
     </section>
@@ -83,8 +82,9 @@
         <h2>Summary</h2>
         <ul>
           <li>Everything you enter, including accounts, balances, salaries and scenarios, is kept on your computer in a single SQLite file.</li>
-          <li>The app makes one network request each time it opens, to <span class="kbd">https://retirology.app/version.json</span>, to check for updates. It sends nothing about you.</li>
-          <li>There are no user accounts, and no telemetry, analytics, crash reporting or third-party SDKs, in the app or on this website.</li>
+          <li>The app checks for updates in two ways: <span class="kbd">https://retirology.app/version.json</span> each time it opens, and the update feed at <span class="kbd">download.retirology.app</span> once a day. Neither sends anything about you or your plan.</li>
+          <li>When you buy, Stripe takes the payment. We keep your email and a record of the purchase so you can download Retirology again; that's all.</li>
+          <li>There are no accounts to create or passwords, and no telemetry, analytics, crash reporting or third-party SDKs, in the app or on this website.</li>
         </ul>
 
         <h2>Where your data is kept</h2>
@@ -99,7 +99,7 @@
         <h2>The update check</h2>
         <p>Each time it opens, the app downloads <span class="kbd">https://retirology.app/version.json</span>, a static file that names the latest version. The request is a plain HTTPS GET and contains only:</p>
         <ul>
-          <li>The standard <span class="kbd">User-Agent</span> header that the HTTP client sends by default.</li>
+          <li>A <span class="kbd">User-Agent</span> header that says just <span class="kbd">Retirology</span>.</li>
           <li>The address above.</li>
         </ul>
         <p>It does not contain:</p>
@@ -109,22 +109,29 @@
           <li>Any plan data, balances or anything else you've entered.</li>
           <li>A device, install or session ID.</li>
         </ul>
-        <p>Everyone gets the same file. The app compares the version in it with its own and, if there's a newer one, shows a banner saying where to get it. It doesn't download or install anything by itself.</p>
-        <p>If the request fails because you're offline, a firewall or ad blocker stops it, or our site is down, the app carries on as normal. You can also block <span class="kbd">retirology.app</span> in your firewall or hosts file to stop the check altogether, and the app keeps working.</p>
+        <p>Everyone gets the same file. The app compares the version in it with its own and, if there's a newer one, can show a banner saying where to get it.</p>
 
-        <h2>No accounts</h2>
-        <p>There's no Retirology account to sign up for or log in to. You buy a copy through Lemon Squeezy, our payment processor, download it and run it.</p>
-        <p>The only personal information involved is what Lemon Squeezy needs to take the payment and email your receipt. They hold that data; see the <a href="https://www.lemonsqueezy.com/privacy">Lemon Squeezy privacy policy</a>. We can see your name, email and order in their dashboard so we can help with support questions, and we delete those records if you ask.</p>
+        <h2>Automatic updates</h2>
+        <p>From Retirology 2027 the app updates itself. A few seconds after it opens, and then once a day, it asks <span class="kbd">download.retirology.app</span> whether there's a newer version by downloading a small file named for your operating system (for example <span class="kbd">latest-mac.yml</span>). If there is one, it downloads the new version from the same place, and it installs when you restart the app. These requests carry a <span class="kbd">User-Agent</span> of <span class="kbd">Retirology/</span> and the version you have, and nothing else about you: no name, email, purchase, device or install ID, and nothing from your plan. On Linux it only does this when you run the AppImage.</p>
+        <p>The download service runs on Google Cloud. Like any web server, it logs each request (the time, the file asked for, your IP address and that User-Agent) and keeps the log for 30 days, to keep the service running and fix problems. We don't use it for anything else.</p>
+        <p>If either request fails because you're offline, a firewall or ad blocker stops it, or our servers are down, the app carries on as normal. You can block <span class="kbd">retirology.app</span> and <span class="kbd">download.retirology.app</span> in your firewall or hosts file to stop the checks altogether, and the app keeps working; you'd then install updates by hand.</p>
+
+        <h2>Buying and downloading</h2>
+        <p>There's no Retirology account to sign up for. You buy a copy through Stripe, our payment processor, download it and run it.</p>
+        <p>Stripe takes the payment and holds your card details; we never see them. Checkout may offer Link, Stripe's way to save payment details for other shops. See the <a href="https://stripe.com/privacy">Stripe privacy policy</a>. Stripe tells us your email, your name, your country and what you paid, so we can see the order in their dashboard and help with support questions.</p>
+        <p>To let you download the app again, the download service keeps a short record for each buyer: your email, when you bought, the Stripe order and customer references, and whether a purchase was refunded. It doesn't keep your name or anything about your payment. When you ask for a download link at <span class="kbd">download.retirology.app</span>, it emails you a one-time sign-in link (it stores only a scrambled copy of that link, which expires in 30 minutes) and, once you're in, sets one cookie that keeps you signed in for 12 hours. That cookie is the only one we set anywhere.</p>
+        <p>The download email and sign-in links are sent through Resend, our email provider, which sees the address and the message. Buyers from before December 2026 bought through Lemon Squeezy, our previous payment processor; we copied their emails and order references into the same record so their purchases carry over.</p>
+        <p>We delete your records if you ask. Write to <a href="mailto:contact@retirology.app">contact@retirology.app</a>. If you want to download again later, send us your Stripe receipt and we'll restore access.</p>
 
         <h2>No telemetry, analytics or crash reporting</h2>
         <p>The app has no analytics SDK (such as Google Analytics, Mixpanel, PostHog or Amplitude), no crash reporter (such as Sentry, Bugsnag or Crashlytics), no A/B tests, no remote feature flags and no remote logging. There's no opt-in "anonymous usage statistics" either.</p>
-        <p>This website has no tracking pixels, analytics scripts or cookies. The only outside script it loads is the Lemon Squeezy checkout on the home page, which opens when you click a Buy button. Styles and fonts are served from this domain, so there are no requests to Google Fonts.</p>
+        <p>This website has no tracking pixels, analytics scripts or cookies, and loads no outside scripts. The Buy button takes you to Stripe's checkout page. Styles and fonts are served from this domain, so there are no requests to Google Fonts.</p>
 
         <h2>The historical market data</h2>
         <p>The historical returns used in the simulations, S&amp;P 500, 10-year Treasury, T-bill and inflation figures from 1928 to 2024, come with the app as a file. The app reads it from your disk and never downloads market data.</p>
 
         <h2>Checking this yourself</h2>
-        <p>Run the app with a network monitor such as Little Snitch on a Mac, Resource Monitor on Windows, your router's traffic log or Wireshark. You'll see one outgoing request each time it opens: an HTTPS GET to <span class="kbd">retirology.app/version.json</span>. If you block that address, the app keeps working and nothing else is sent.</p>
+        <p>Run the app with a network monitor such as Little Snitch on a Mac, Resource Monitor on Windows, your router's traffic log or Wireshark. You'll see an HTTPS GET to <span class="kbd">retirology.app/version.json</span> each time it opens, and a request to <span class="kbd">download.retirology.app</span> shortly after it opens and once a day, plus the download itself when there's a new version. If you block those addresses, the app keeps working and nothing else is sent.</p>
 
         <h2>Children</h2>
         <p>Retirology is a planning tool for adults, and we don't market it to anyone under 18. Because there are no accounts, we don't collect anyone's data, children's included.</p>

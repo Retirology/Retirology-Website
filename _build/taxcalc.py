@@ -3,22 +3,26 @@
 Uses Retirology's own tax engines (the private app repo, checked out next to
 this one) so the website shows exactly what the app would compute. Mirrors
 the drawdown simulator's per-year tax step in `core/calculators.py`:
-provisional-income Social Security taxation, the 2026 standard deduction with
+provisional-income Social Security taxation, the base year's standard deduction with
 the 65+ amounts and the 2025-2028 senior deduction, then the state engine fed
 each person's age and retirement income by kind.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-APP_BACKEND = Path(__file__).resolve().parents[2] / "Retirology_App" / "backend"
+# The app checkout next to this repo, or RETIROLOGY_APP_DIR (e.g. a release
+# worktree such as ../Retirology_App_2027).
+APP_ROOT = Path(os.environ.get("RETIROLOGY_APP_DIR") or Path(__file__).resolve().parents[2] / "Retirology_App")
+APP_BACKEND = APP_ROOT.resolve() / "backend"
 sys.path.insert(0, str(APP_BACKEND))
 
 from retirology.core import state_tax, tax_engine  # noqa: E402
 
-YEAR = 2026
+YEAR = tax_engine.PLAN_BASE_YEAR  # the app's "this year" (2027 for 2027.0.0)
 FED = tax_engine.DEFAULT_ENGINE
 STATE = state_tax.DEFAULT_STATE_ENGINE
 

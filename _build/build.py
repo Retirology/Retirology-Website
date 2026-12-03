@@ -3,8 +3,8 @@
     ../Retirology_App/backend/.venv/bin/python _build/build.py
 
 Writes (all committed, served as static files by GitHub Pages):
-  retirement-taxes/        index + one page per state, from the app's 2026
-                           state tax data and tax engine (see taxcalc.py)
+  retirement-taxes/        index + one page per state, from the app's
+                           state tax data for its base year (taxcalc.YEAR) and tax engine (see taxcalc.py)
   guides/                  index + one page per file in content/guides/
   alternatives/            index + one page per file in content/alternatives/
   sitemap.xml
@@ -36,6 +36,7 @@ STATE_DATA = taxcalc.APP_BACKEND / "retirology" / "data" / "state_tax_data"
 SITE = "https://retirology.app/"
 TODAY = date.today()
 REVIEWED = TODAY.strftime("%B %Y")
+Y = taxcalc.YEAR  # the tax year the pages describe (the app's base year)
 OG_IMAGE = SITE + "assets/og-image.png"
 
 esc = html.escape
@@ -300,10 +301,23 @@ def load_states() -> list[dict]:
         d = yaml.safe_load(open(p))
         d["slug"] = slug(d["state"])
         d["bullets"] = state_tax.summarize(d)
+        # A state whose figures for the base year aren't out yet: the app
+        # leads with a note and raises its indexed amounts (carry-forward).
+        d["fig_year"] = int(d.get("data_year") or Y)
+        d["carried"] = d["fig_year"] < Y and not d.get("no_income_tax")
+        d["figures_note"] = d["bullets"].pop(0) if d["bullets"] and "aren't published yet" in d["bullets"][0] else ""
         d["examples"] = {e["key"]: compute(e, d["code"]) for e in EXAMPLES}
         d["early"] = early_figures(d)
         states.append(d)
     return sorted(states, key=lambda s: s["state"])
+
+
+def law_phrase(d: dict) -> str:
+    """What a page's figures are computed under, said plainly."""
+    if not d.get("carried"):
+        return f"{Y} law"
+    raised = "; amounts the state adjusts for inflation are raised a year" if d.get("indexed") else ""
+    return f"{Y} federal law and {d['state']}'s {d['fig_year']} figures ({Y}'s aren't published yet{raised})"
 
 
 def rate_sentence(d: dict) -> str:
@@ -385,7 +399,8 @@ def state_faq(d: dict) -> list[tuple[str, str]]:
         (f"Does {n} tax Roth conversions?",
          lead(conv) + ("" if all("fully exempt" in x for x in conv) else " Anything above that is taxed like other income.")
          if conv else f"Yes. A Roth conversion counts as income in {n} in the year you convert, taxed at the state's regular rates. Qualified Roth withdrawals later aren't taxed."),
-        (f"What is {n}'s income tax rate in 2026?", rate_sentence(d)),
+        (f"What is {n}'s income tax rate in {Y}?", rate_sentence(d)
+         + (f" (Its {d['fig_year']} rates: {Y}'s aren't published yet.)" if d.get("carried") else "")),
     ]
 
 
@@ -415,8 +430,10 @@ def brackets_html(d: dict) -> str:
         for i in range(n)
     )
     indexed = " Brackets are adjusted for inflation each year." if d.get("indexed") else ""
-    return f"""        <h2>{d['state']} income tax brackets (2026)</h2>
-        <p>Rates apply to {d['state']} taxable income, after the state's deductions and the retirement breaks above.{indexed}</p>
+    year = f"{d['fig_year']} figures" if d.get("carried") else str(Y)
+    pending = (f" {Y}'s brackets aren't published yet; these are {d['fig_year']}'s." if d.get("carried") else "")
+    return f"""        <h2>{d['state']} income tax brackets ({year})</h2>
+        <p>Rates apply to {d['state']} taxable income, after the state's deductions and the retirement breaks above.{indexed}{pending}</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Single</th><th class="num">Rate</th><th>Married filing jointly</th><th class="num">Rate</th></tr></thead>
@@ -444,7 +461,7 @@ def examples_html(d: dict, ranks: dict) -> str:
     else:
         rank_text = f"For the retired couple, {n} ranks {ordinal(rank)} lowest of the 50 states and DC."
     return f"""        <h2>What retirees pay in {n}: three examples</h2>
-        <p>Calculated with Retirology's tax engine under 2026 law, using each state's standard deduction, its retirement breaks and the 2026 federal rules for how much Social Security is taxable. {rank_text}</p>
+        <p>Calculated with Retirology's tax engine under {law_phrase(d)}, using the state's standard deduction, its retirement breaks and the {Y} federal rules for how much Social Security is taxable. {rank_text}</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Household</th><th class="num">Total income</th><th class="num">{n} tax</th><th class="num">Share</th></tr></thead>
@@ -508,7 +525,7 @@ def early_html(d: dict) -> str:
           </table>
         </div>
         <p>{finding} Before 65, this income also sets your ACA health insurance subsidy, so plan withdrawals and conversions together: see the <a href="{{{{root}}}}guides/aca-subsidy-cliff.html">ACA subsidy cliff</a>, the <a href="{{{{root}}}}guides/roth-conversion-ladder.html">Roth conversion ladder</a> and <a href="{{{{root}}}}guides/72t-sepp.html">72(t) SEPP payments</a>.</p>
-        <p class="text-sm text-slate-500">Calculated with Retirology's tax engine under 2026 law: {n} income tax only, single filer, before local taxes and credits not listed above.</p>"""
+        <p class="text-sm text-slate-500">Calculated with Retirology's tax engine under {law_phrase(d)}: {n} income tax only, single filer, before local taxes and credits not listed above.</p>"""
 
 
 def ordinal(n: int) -> str:
@@ -531,20 +548,20 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
         (f"Is {n} tax-friendly for retirees?", friendly),
         (f"Does {n} tax retirement income if I retire early?", early_summary(d)),
     ]
-    title = f"{n} Retirement Taxes (2026): Social Security, IRAs & Pensions | Retirology"
+    title = f"{n} Retirement Taxes ({Y}): Social Security, IRAs & Pensions | Retirology"
     first = d["bullets"][0].rstrip(".")
     rate_short = "no income tax" if no_tax(d) else first[0].lower() + first[1:]
     ss_short = {"Not taxed": "Social Security isn't taxed", "Partly exempt": "Social Security is partly exempt",
                 "Taxed": "Social Security is taxed"}.get(ss_cell(d), "")
-    description = (f"{n} retirement taxes for 2026: {rate_short}" + (f"; {ss_short}" if ss_short else "")
+    description = (f"{n} retirement taxes for {Y}: {rate_short}" + (f"; {ss_short}" if ss_short else "")
                    + ". How it treats IRAs, pensions and Roth conversions, with examples.")
     lede = (f"{rate_sentence(d)} Here's how {n} treats Social Security, retirement-account withdrawals, pensions and "
-            f"Roth conversions in 2026. For example, a retired couple, both 67, with "
+            f"Roth conversions in {Y}. For example, a retired couple, both 67, with "
             f"{money(couple['total_income'])} of income pays "
             + (f"<strong class=\"text-slate-900\">nothing</strong> in {n} income tax." if couple["state_tax"] == 0 else
                f"about <strong class=\"text-slate-900\">{money(couple['state_tax'])}</strong> in {n} income tax."))
 
-    rules = "\n".join(f"          <li>{esc(b)}</li>" for b in d["bullets"])
+    rules = "\n".join(f"          <li>{esc(b)}</li>" for b in ([d["figures_note"]] if d["figures_note"] else []) + d["bullets"])
     notes = d.get("notes") or ""
     notes_html = ""
     if notes and not no_tax(d) or (no_tax(d) and c["gains"]):
@@ -574,7 +591,7 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
                 f"          <li>{esc(l['name'])}: {rate_of(l)}</li>" for l in locs) + "\n        </ul>"
         loc_html = f"""        <h2>Local income taxes</h2>
         <p>{"Every county in " + n + " charges" if len(locs) > 8 else "Some places in " + n + " charge"} a local
-        income tax on top of the state's (2026 rates; "graduated" means rates or thresholds that rise with income).
+        income tax on top of the state's (the latest published rates; "graduated" means rates or thresholds that rise with income).
         Retirology includes it when you pick your {"county" if len(locs) > 8 else "locality"}:</p>
 {items}"""
     srcs = "\n".join(
@@ -586,8 +603,8 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
         for s in states if s["code"] != d["code"]
     )
     trail = [("Home", ""), ("Retirement taxes by state", "retirement-taxes/"), (n, path)]
-    body = f"""{hero(trail, "Retirement taxes by state", f"How {esc(n)} taxes retirement income in 2026", lede,
-                 f"Updated {REVIEWED} · 2026 tax year")}
+    body = f"""{hero(trail, "Retirement taxes by state", f"How {esc(n)} taxes retirement income in {Y}", lede,
+                 f"Updated {REVIEWED} · {Y} tax year" + (f" · {d['fig_year']} state figures" if d.get("carried") else ""))}
 
     <section class="pb-16">
       <div class="mx-auto max-w-3xl px-4 sm:px-6 prose-rt">
@@ -614,7 +631,7 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
      f"Retirology applies {esc(n)}'s rules to every year of your retirement, including the age-based breaks and how it taxes Social Security, Roth conversions and capital gains, along with federal tax, ACA subsidies and Medicare IRMAA. Change the state to compare.")}
 
         <h2>Sources</h2>
-        <p>Rates and rules for the 2026 tax year, from Retirology's state tax data (reviewed {REVIEWED}):</p>
+        <p>Rates and rules for the {d['fig_year'] if d.get("carried") else Y} tax year, from Retirology's state tax data (reviewed {REVIEWED}):</p>
         <ul>
 {srcs}
         </ul>
@@ -628,7 +645,7 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
     </section>"""
     body = re.sub(r"\n{3,}", "\n\n", body)
     page(path, title=title, description=description, body=body, active="taxes",
-         jsonld=[article_ld(f"How {n} taxes retirement income in 2026", description, path, "2026-10-10"),
+         jsonld=[article_ld(f"How {n} taxes retirement income in {Y}", description, path, "2026-10-10"),
                  faq_ld(faq), breadcrumb_ld(trail)])
 
 
@@ -669,8 +686,8 @@ def state_hub(states: list[dict], ranks: dict) -> None:
          f"{len(none)} states have no income tax at all: {', '.join(s['state'] for s in none)}. "
          f"Several income-tax states also exempt most retirement income. For the example couple below, "
          f"{len(zero_couple) - len(none)} more ({', '.join(s['state'] for s in zero_couple if not no_tax(s))}) collect nothing."),
-        ("Which states tax Social Security in 2026?",
-         f"{51 - len(ss_free)} states can tax some Social Security in 2026: "
+        (f"Which states tax Social Security in {Y}?",
+         f"{51 - len(ss_free)} states can tax some Social Security in {Y}: "
          + ", ".join(s["state"] for s in states if s not in ss_free)
          + ". Most of them exempt it below an income limit or from a certain age."),
         ("Which states tax retirees the most?",
@@ -679,9 +696,13 @@ def state_hub(states: list[dict], ranks: dict) -> None:
     ]
     trail = [("Home", ""), ("Retirement taxes by state", path)]
     lede = ("How all 50 states and DC tax Social Security, 401(k) and IRA withdrawals, pensions and Roth conversions "
-            "in 2026, and what a typical retired couple pays in each.")
-    body = f"""{hero(trail, "2026 state tax guide", "How every state taxes retirement income", lede,
-                 f"Updated {REVIEWED} · 2026 tax year · {len(states)} jurisdictions")}
+            f"in {Y}, and what a typical retired couple pays in each.")
+    carried = [s for s in states if s.get("carried")]
+    carried_text = (f" {len(carried)} states hadn't published their {Y} figures by {REVIEWED}; for them it uses their "
+                    f"{Y - 1} figures, raised for inflation where the state adjusts them each year, as the app does."
+                    if carried else "")
+    body = f"""{hero(trail, f"{Y} state tax guide", "How every state taxes retirement income", lede,
+                 f"Updated {REVIEWED} · {Y} tax year · {len(states)} jurisdictions")}
 
     <section class="pb-16">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 prose-rt">
@@ -692,7 +713,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
         </div>
 
         <h2>Every state, side by side</h2>
-        <p>The last column is the state income tax for a retired couple, both 67, with $48,000 of Social Security, $40,000 drawn from IRAs and 401(k)s, and $10,000 of qualified dividends, $98,000 in all. Calculated with Retirology's tax engine under 2026 law. Click a column to sort; click a state for its full rules and more examples.</p>
+        <p>The last column is the state income tax for a retired couple, both 67, with $48,000 of Social Security, $40,000 drawn from IRAs and 401(k)s, and $10,000 of qualified dividends, $98,000 in all. Calculated with Retirology's tax engine under {Y} law.{carried_text} Click a column to sort; click a state for its full rules and more examples.</p>
         <div class="table-wrap">
           <table id="states">
             <thead><tr><th><button type="button" data-sort="name">State</button></th><th>Income tax</th><th>Social Security</th><th>Retirement income break</th><th class="num"><button type="button" data-sort="tax">Couple pays</button></th></tr></thead>
@@ -721,7 +742,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
 {cta("Compare states with your own plan",
      "Retirology applies your state's rules to every year of your retirement, including exclusions by age and how it taxes Social Security, Roth conversions and capital gains, along with federal tax, ACA subsidies and IRMAA. Change the state to see the difference over your lifetime.")}
 
-        <p class="text-sm text-slate-500 mt-10">General information about 2026 state tax rules, not tax advice. Each state page lists its sources.</p>
+        <p class="text-sm text-slate-500 mt-10">General information about {Y} state tax rules, not tax advice. Each state page lists its sources.</p>
       </div>
     </section>
     <script>
@@ -739,11 +760,11 @@ def state_hub(states: list[dict], ranks: dict) -> None:
         }});
       }})();
     </script>"""
-    page(path, title="How Every State Taxes Retirement Income in 2026 (All 50 + DC) | Retirology",
-         description=("Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2026 guide to all 50 "
+    page(path, title=f"How Every State Taxes Retirement Income in {Y} (All 50 + DC) | Retirology",
+         description=(f"Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A {Y} guide to all 50 "
                       "states and DC, with what a typical retired couple pays in each."),
          body=body, active="taxes",
-         jsonld=[article_ld("How every state taxes retirement income in 2026", lede, path, "2026-10-10"),
+         jsonld=[article_ld(f"How every state taxes retirement income in {Y}", lede, path, "2026-10-10"),
                  faq_ld(faq), breadcrumb_ld(trail)])
 
 

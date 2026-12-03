@@ -10,7 +10,9 @@ node _build/build-css.mjs                                     # styles/site.css 
 ../Retirology_App/backend/.venv/bin/python _build/build.py   # pages + sitemap (they link to the CSS by its hash)
 ```
 
-Both need the app repo checked out next to this one (`../Retirology_App`):
+Both need the app repo checked out next to this one (`../Retirology_App`),
+or `RETIROLOGY_APP_DIR` pointing at another checkout (the 2027 refresh used
+`RETIROLOGY_APP_DIR=../Retirology_App_2027` and that worktree's venv):
 `build.py` imports the app's state tax data and tax engine, and
 `build-css.mjs` uses the Tailwind compiler in the app's `frontend/node_modules`.
 
