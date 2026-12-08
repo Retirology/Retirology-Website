@@ -16,6 +16,14 @@ or `RETIROLOGY_APP_DIR` pointing at another checkout (the 2027 refresh used
 `build.py` imports the app's state tax data and tax engine, and
 `build-css.mjs` uses the Tailwind compiler in the app's `frontend/node_modules`.
 
+Then check the calculators (the 72(t), ACA and Roth conversion calculators
+embed the app's tables; this runs their JavaScript in Node against the app's
+own Python on a few thousand inputs and fails on any difference):
+
+```bash
+RETIROLOGY_APP_DIR=../Retirology_App_2027 ../Retirology_App_2027/backend/.venv/bin/python _build/check_calculators.py
+```
+
 ## What `build.py` writes
 
 - `retirement-taxes/` — the state hub and one page per state, from the app's

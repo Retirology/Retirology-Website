@@ -111,7 +111,7 @@ def footer(root: str) -> str:
           </a>
           <p class="mt-3 leading-relaxed">Retirement and FIRE planning software for macOS, Windows and Linux. Buy once and every update is free.</p>
         </div>
-{col("Product", [("Features", "index.html#features"), ("Pricing", "index.html#pricing"), ("Changelog", "changelog.html"), ("Privacy", "privacy.html")])}
+{col("Product", [("Features", "index.html#features"), ("Pricing", "index.html#pricing"), ("Changelog", "changelog.html"), ("Refunds", "download.html#refunds"), ("Privacy", "privacy.html")])}
 {col("Guides", [("Roth conversion ladder", "guides/roth-conversion-ladder.html"), ("ACA subsidy cliff", "guides/aca-subsidy-cliff.html"), ("Rule of 55 vs. 72(t)", "guides/rule-of-55-vs-72t.html"), ("Monte Carlo success rates", "guides/monte-carlo-success-rate.html"), ("Your FI number", "guides/fi-number.html")])}
 {col("State taxes", [("All 50 states + DC", "retirement-taxes/"), ("California", "retirement-taxes/california.html"), ("Florida", "retirement-taxes/florida.html"), ("New York", "retirement-taxes/new-york.html"), ("Texas", "retirement-taxes/texas.html")])}
 {col("Compare", [("All alternatives", "alternatives/"), ("ProjectionLab", "alternatives/projectionlab.html"), ("Boldin", "alternatives/boldin.html"), ("MaxiFi Planner", "alternatives/maxifi.html"), ("Contact", "mailto:contact@retirology.app")]).replace(f'href="{root}mailto:', 'href="mailto:')}
@@ -835,7 +835,8 @@ def _sepp_calculator() -> str:
     """An interactive 72(t) calculator. The app's own Single Life table and
     mortality rates are embedded as data and the three formulas are ported
     line for line from calculators.calculate_sepp_limit, so the page gives
-    the same payments as the app (the build checks a grid of them)."""
+    the same payments as the app (`_build/check_calculators.py` compares
+    them on a grid — run it after every build)."""
     le = [taxcalc.sepp_life_expectancy(a) for a in range(0, 120)]
     qx = list(taxcalc.calculators.MORTALITY_RATES)
     return f"""<div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="sepp-calc">
@@ -901,7 +902,192 @@ def _sepp_calculator() -> str:
         </script>"""
 
 
+_INPUT = ('class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base '
+          'font-normal text-slate-900"')
+
+
+def _aca_calculator() -> str:
+    """ACA premium tax credit for the plan's base year (coverage year
+    taxcalc.YEAR): the app's poverty lines (Alaska and Hawaii have their own),
+    applicable-percentage schedule, Medicaid line and coverage gap, ported
+    from tax_engine / calculators.calculate_healthcare_cost_aca. Checked by
+    `_build/check_calculators.py`."""
+    te = taxcalc.tax_engine
+    yr = taxcalc.YEAR
+    states = state_tax.list_available_states()
+    fpl = {code: [te.aca_fpl_base("single", n - 1, yr, state_code=code) for n in range(1, 9)] for code, _ in states}
+    fpl[""] = [te.aca_fpl_base("single", n - 1, yr) for n in range(1, 9)]
+    sched = te.aca_schedule(yr)
+    data = {
+        "fpl": fpl, "bands": [list(b) for b in sched.bands], "ceiling": sched.credit_ceiling_fpl,
+        "expansionLine": te.MEDICAID_EXPANSION_FPL, "tol": te.FPL_LINE_TOLERANCE,
+        "nonExpansion": sorted(te.MEDICAID_NON_EXPANSION_STATES), "to100": sorted(te.MEDICAID_TO_100_PCT_STATES),
+    }
+    opts = '<option value="">Other / not listed</option>' + "".join(
+        f'<option value="{c}"{" selected" if c == "NC" else ""}>{esc(n)}</option>' for c, n in states)
+    sizes = "".join(f'<option value="{n}"{" selected" if n == 2 else ""}>{n}</option>' for n in range(1, 9))
+    return f"""<div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="aca-calc">
+          <form class="grid gap-4 sm:grid-cols-2" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Household size
+              <select id="ac-size" {_INPUT}>{sizes}</select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">State
+              <select id="ac-state" {_INPUT}>{opts}</select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Yearly income (ACA MAGI)
+              <input id="ac-inc" type="number" inputmode="decimal" min="0" step="1000" value="60000" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Benchmark silver premium, per year
+              <input id="ac-prem" type="number" inputmode="decimal" min="0" step="100" value="24000" {_INPUT} />
+            </label>
+          </form>
+          <div class="table-wrap mt-5">
+            <table>
+              <tbody>
+                <tr><td>Poverty line ({yr} coverage)</td><td class="num" id="ac-fpl">–</td></tr>
+                <tr><td>Your income, % of it</td><td class="num" id="ac-pct">–</td></tr>
+                <tr><td>You pay (benchmark plan)</td><td class="num font-semibold text-slate-900" id="ac-pay">–</td></tr>
+                <tr><td>Premium tax credit</td><td class="num" id="ac-credit">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-slate-700" id="ac-note" aria-live="polite"></p>
+          <p class="mt-2 text-xs text-slate-500">Benchmark premium: the second-lowest-cost silver plan for your household on HealthCare.gov or your state's marketplace. Income is ACA MAGI (see the table below). {yr} rules under current law; Medicaid rules simplified to the income line. Same figures as Retirology's planning engine. An estimate, not tax advice.</p>
+        </div>
+        <script>
+          // ACA premium tax credit ({yr} coverage), ported from Retirology's engine.
+          (function () {{
+            var D = {json.dumps(data)};
+            function applicable(r) {{
+              if (D.ceiling !== null && r > D.ceiling + 1e-9) return null;
+              for (var k = 0; k < D.bands.length; k++) {{
+                var b = D.bands[k];
+                if (r < b[1]) return r <= b[0] ? b[2] : b[2] + (r - b[0]) / (b[1] - b[0]) * (b[3] - b[2]);
+              }}
+              return D.bands[D.bands.length - 1][3];
+            }}
+            function aca(income, size, state, premium) {{
+              var line = (D.fpl[state] || D.fpl[""])[Math.min(8, Math.max(1, size)) - 1], r = income / line, out = {{ fpl: line, ratio: r }};
+              var nonExp = D.nonExpansion.indexOf(state) >= 0, to100 = D.to100.indexOf(state) >= 0;
+              var medicaid = state && (to100 ? r < 1 - D.tol : (!nonExp && r < D.expansionLine - D.tol));
+              var gap = r < 1 - D.tol && nonExp && !to100;
+              if (premium <= 0) {{ out.status = "none"; out.cost = 0; }}
+              else if (medicaid) {{ out.status = "medicaid"; out.cost = 0; }}
+              else if (gap) {{ out.status = "gap"; out.cost = premium; }}
+              else {{
+                var p = applicable(r);
+                if (p === null) {{ out.status = "cliff"; out.cost = premium; }}
+                else {{ out.status = "credit"; out.pct = p; out.cost = Math.max(0, Math.min(premium, income * p)); }}
+              }}
+              out.credit = premium - out.cost;
+              out.cliff = D.ceiling === null ? null : D.ceiling * line;
+              return out;
+            }}
+            window.retirologyAca = aca;
+            var $ = function (id) {{ return document.getElementById(id); }};
+            var fmt = function (v) {{ return "$" + Math.round(v).toLocaleString("en-US"); }};
+            function update() {{
+              var inc = parseFloat($("ac-inc").value), prem = parseFloat($("ac-prem").value), size = parseInt($("ac-size").value, 10), st = $("ac-state").value;
+              if (!(inc >= 0) || !(prem >= 0)) {{ ["ac-fpl", "ac-pct", "ac-pay", "ac-credit"].forEach(function (i) {{ $(i).textContent = "–"; }}); $("ac-note").textContent = "Enter your income and the benchmark premium."; return; }}
+              var o = aca(inc, size, st, prem);
+              $("ac-fpl").textContent = fmt(o.fpl);
+              $("ac-pct").textContent = Math.round(o.ratio * 100) + "%";
+              $("ac-pay").textContent = fmt(o.cost) + "/yr (" + fmt(o.cost / 12) + "/mo)";
+              $("ac-credit").textContent = fmt(o.credit) + "/yr";
+              var n = "";
+              if (o.status === "medicaid") n = "At this income the adults in your household would qualify for Medicaid rather than a marketplace credit.";
+              else if (o.status === "gap") n = "Below the poverty line in a state that hasn't expanded Medicaid: no premium credit and no Medicaid (the coverage gap).";
+              else if (o.status === "cliff") n = "Above the " + Math.round(D.ceiling * 100) + "% cliff: no credit at all. Bringing income down to " + fmt(o.cliff) + " would cut what you pay to " + fmt(Math.min(prem, o.cliff * applicable(D.ceiling))) + " a year.";
+              else if (o.status === "credit") n = "You pay " + (o.pct * 100).toFixed(2) + "% of income for the benchmark plan. " + (o.cliff !== null ? "Income can rise " + fmt(o.cliff - inc) + " more before the " + Math.round(D.ceiling * 100) + "% cliff." : "");
+              $("ac-note").textContent = n;
+            }}
+            ["ac-inc", "ac-prem", "ac-size", "ac-state"].forEach(function (id) {{ $(id).addEventListener("input", update); }});
+            update();
+          }})();
+        </script>"""
+
+
+def _roth_conversion_calculator() -> str:
+    """Federal tax on a Roth conversion for the plan's base year: the app's
+    ordinary brackets and standard deduction (tax_engine), as the tax the
+    conversion adds on top of other income. Checked by
+    `_build/check_calculators.py`."""
+    yr = taxcalc.YEAR
+    fed = taxcalc.FED
+    data = {st: {"sd": fed.standard_deduction(st, yr),
+                 "br": [[None if t == float("inf") else t, r] for t, r in fed.ordinary_brackets(st, yr)]}
+            for st in ("single", "mfj", "hoh")}
+    return f"""<div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="roth-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Filing status
+              <select id="rc-status" {_INPUT}><option value="mfj" selected>Married filing jointly</option><option value="single">Single</option><option value="hoh">Head of household</option></select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Amount to convert
+              <input id="rc-conv" type="number" inputmode="decimal" min="0" step="1000" value="60000" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Other taxable income
+              <input id="rc-other" type="number" inputmode="decimal" min="0" step="1000" value="0" {_INPUT} />
+            </label>
+          </form>
+          <div class="table-wrap mt-5">
+            <table>
+              <tbody>
+                <tr><td>Federal tax the conversion adds</td><td class="num font-semibold text-slate-900" id="rc-tax">–</td></tr>
+                <tr><td>As a share of the conversion</td><td class="num" id="rc-rate">–</td></tr>
+                <tr><td>Highest bracket it reaches</td><td class="num" id="rc-top">–</td></tr>
+                <tr><td>Penalty-free to withdraw before 59½ from</td><td class="num" id="rc-free">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-slate-700" id="rc-note" aria-live="polite"></p>
+          <p class="mt-2 text-xs text-slate-500">{yr} federal brackets and standard deduction, for someone under 65 converting in {yr}. Other taxable income means ordinary income such as a pension, wages or IRA withdrawals (not Social Security or qualified dividends). State tax and ACA effects are extra — see below. Same figures as Retirology's planning engine. An estimate, not tax advice.</p>
+        </div>
+        <script>
+          // Federal tax on a Roth conversion ({yr}), ported from Retirology's engine.
+          (function () {{
+            var T = {json.dumps(data)}, YEAR = {yr};
+            function tax(taxable, st) {{
+              var t = 0, lo = 0, br = T[st].br;
+              for (var k = 0; k < br.length; k++) {{
+                var hi = br[k][0] === null ? Infinity : br[k][0];
+                if (taxable > lo) t += (Math.min(taxable, hi) - lo) * br[k][1];
+                if (taxable <= hi) break;
+                lo = hi;
+              }}
+              return t;
+            }}
+            function topRate(taxable, st) {{
+              var br = T[st].br;
+              for (var k = 0; k < br.length; k++) if (br[k][0] === null || taxable <= br[k][0]) return br[k][1];
+              return br[br.length - 1][1];
+            }}
+            function conversionTax(st, conv, other) {{
+              var sd = T[st].sd, before = Math.max(0, other - sd), after = Math.max(0, other + conv - sd);
+              return {{ tax: tax(after, st) - tax(before, st), taxable: after, top: conv > 0 && after > 0 ? topRate(after, st) : 0 }};
+            }}
+            window.retirologyRothTax = conversionTax;
+            var $ = function (id) {{ return document.getElementById(id); }};
+            var fmt = function (v) {{ return "$" + Math.round(v).toLocaleString("en-US"); }};
+            function update() {{
+              var st = $("rc-status").value, conv = parseFloat($("rc-conv").value), other = parseFloat($("rc-other").value || "0");
+              if (!(conv >= 0) || !(other >= 0)) {{ ["rc-tax", "rc-rate", "rc-top", "rc-free"].forEach(function (i) {{ $(i).textContent = "–"; }}); return; }}
+              var o = conversionTax(st, conv, other);
+              $("rc-tax").textContent = fmt(o.tax);
+              $("rc-rate").textContent = conv > 0 ? (o.tax / conv * 100).toFixed(1) + "%" : "–";
+              $("rc-top").textContent = o.top ? Math.round(o.top * 100) + "%" : "0% (within the standard deduction)";
+              $("rc-free").textContent = "January 1, " + (YEAR + 5);
+              var room = T[st].sd - other;
+              $("rc-note").textContent = room > 0 ? "The first " + fmt(Math.min(room, conv)) + " of the conversion is covered by the standard deduction, so it's tax-free." : "";
+            }}
+            ["rc-status", "rc-conv", "rc-other"].forEach(function (id) {{ $(id).addEventListener("input", update); }});
+            update();
+          }})();
+        </script>"""
+
+
 COMPUTED = {
+    "aca_calculator": _aca_calculator,
+    "roth_conversion_calculator": _roth_conversion_calculator,
     "sepp_calculator": _sepp_calculator,
     "sepp_by_age": _sepp_by_age,
     "sepp_by_rate": _sepp_by_rate,

@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <title>Roth Conversion Ladder Explained for Early Retirees (2027) | Retirology</title>
+  <title>Roth Conversion Ladder Explained, with a Conversion Tax Calculator (2027) | Retirology</title>
   <meta name="description" content="How a Roth conversion ladder reaches 401(k) and IRA money before 59½ without the 10% penalty: the 5-year rule, 2027 tax cost and the bridge years." />
   <link rel="canonical" href="https://retirology.app/guides/roth-conversion-ladder.html" />
 
@@ -16,14 +16,14 @@
 
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Retirology" />
-  <meta property="og:title" content="Roth Conversion Ladder Explained for Early Retirees (2027) | Retirology" />
+  <meta property="og:title" content="Roth Conversion Ladder Explained, with a Conversion Tax Calculator (2027) | Retirology" />
   <meta property="og:description" content="How a Roth conversion ladder reaches 401(k) and IRA money before 59½ without the 10% penalty: the 5-year rule, 2027 tax cost and the bridge years." />
   <meta property="og:url" content="https://retirology.app/guides/roth-conversion-ladder.html" />
   <meta property="og:image" content="https://retirology.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Roth Conversion Ladder Explained for Early Retirees (2027) | Retirology" />
+  <meta name="twitter:title" content="Roth Conversion Ladder Explained, with a Conversion Tax Calculator (2027) | Retirology" />
   <meta name="twitter:description" content="How a Roth conversion ladder reaches 401(k) and IRA money before 59½ without the 10% penalty: the 5-year rule, 2027 tax cost and the bridge years." />
   <meta name="twitter:image" content="https://retirology.app/assets/og-image.png" />
 
@@ -37,7 +37,7 @@
   "description": "How a Roth conversion ladder reaches 401(k) and IRA money before 59½ without the 10% penalty: the 5-year rule, 2027 tax cost and the bridge years.",
   "mainEntityOfPage": "https://retirology.app/guides/roth-conversion-ladder.html",
   "datePublished": "2026-10-10",
-  "dateModified": "2026-12-03",
+  "dateModified": "2026-12-08",
   "author": {
     "@type": "Organization",
     "name": "Retirology",
@@ -86,6 +86,14 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much tax will I pay on a Roth conversion?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A conversion is taxed as ordinary income on top of your other income. With no other income, the standard deduction covers the first part of it (in 2027, $33,200 for a married couple and $16,600 for a single filer) and the next part is taxed at 10% and 12%. The calculator in this guide shows the federal tax for your own amount; state tax depends on where you live."
+      }
+    },
     {
       "@type": "Question",
       "name": "How long do you have to wait to withdraw a Roth conversion?",
@@ -202,6 +210,74 @@
           <p><strong>Example.</strong> A married couple, both 56, convert $60,000 and also have $20,000 of qualified dividends and long-term gains. After the standard deduction, $26,800 of the conversion is taxable: $2,560 at 10% and $144 at 12%. Their dividends fall in the 0% capital-gains bracket. Federal tax: <strong>about $2,704, or 4.5% of the conversion.</strong></p>
           <p>State tax varies widely: the same couple pays $0 in Florida or Texas but $3,121 in New York, where the retirement exclusion starts at 59½. See <a href="../retirement-taxes/">how every state taxes Roth conversions</a>.</p>
         </div>
+        <h3>Roth conversion tax calculator</h3>
+        <p>Try your own numbers: the federal tax a conversion adds in 2027, how much of it the standard deduction covers, and when it becomes penalty-free.</p>
+        <div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="roth-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Filing status
+              <select id="rc-status" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"><option value="mfj" selected>Married filing jointly</option><option value="single">Single</option><option value="hoh">Head of household</option></select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Amount to convert
+              <input id="rc-conv" type="number" inputmode="decimal" min="0" step="1000" value="60000" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Other taxable income
+              <input id="rc-other" type="number" inputmode="decimal" min="0" step="1000" value="0" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+          </form>
+          <div class="table-wrap mt-5">
+            <table>
+              <tbody>
+                <tr><td>Federal tax the conversion adds</td><td class="num font-semibold text-slate-900" id="rc-tax">–</td></tr>
+                <tr><td>As a share of the conversion</td><td class="num" id="rc-rate">–</td></tr>
+                <tr><td>Highest bracket it reaches</td><td class="num" id="rc-top">–</td></tr>
+                <tr><td>Penalty-free to withdraw before 59½ from</td><td class="num" id="rc-free">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-slate-700" id="rc-note" aria-live="polite"></p>
+          <p class="mt-2 text-xs text-slate-500">2027 federal brackets and standard deduction, for someone under 65 converting in 2027. Other taxable income means ordinary income such as a pension, wages or IRA withdrawals (not Social Security or qualified dividends). State tax and ACA effects are extra — see below. Same figures as Retirology's planning engine. An estimate, not tax advice.</p>
+        </div>
+        <script>
+          // Federal tax on a Roth conversion (2027), ported from Retirology's engine.
+          (function () {
+            var T = {"single": {"sd": 16600.0, "br": [[12800.0, 0.1], [52025.0, 0.12], [109125.0, 0.22], [208325.0, 0.24], [264550.0, 0.32], [661375.0, 0.35], [null, 0.37]]}, "mfj": {"sd": 33200.0, "br": [[25600.0, 0.1], [104050.0, 0.12], [218250.0, 0.22], [416650.0, 0.24], [529100.0, 0.32], [793650.0, 0.35], [null, 0.37]]}, "hoh": {"sd": 24925.0, "br": [[18250.0, 0.1], [69650.0, 0.12], [109100.0, 0.22], [208300.0, 0.24], [264550.0, 0.32], [661350.0, 0.35], [null, 0.37]]}}, YEAR = 2027;
+            function tax(taxable, st) {
+              var t = 0, lo = 0, br = T[st].br;
+              for (var k = 0; k < br.length; k++) {
+                var hi = br[k][0] === null ? Infinity : br[k][0];
+                if (taxable > lo) t += (Math.min(taxable, hi) - lo) * br[k][1];
+                if (taxable <= hi) break;
+                lo = hi;
+              }
+              return t;
+            }
+            function topRate(taxable, st) {
+              var br = T[st].br;
+              for (var k = 0; k < br.length; k++) if (br[k][0] === null || taxable <= br[k][0]) return br[k][1];
+              return br[br.length - 1][1];
+            }
+            function conversionTax(st, conv, other) {
+              var sd = T[st].sd, before = Math.max(0, other - sd), after = Math.max(0, other + conv - sd);
+              return { tax: tax(after, st) - tax(before, st), taxable: after, top: conv > 0 && after > 0 ? topRate(after, st) : 0 };
+            }
+            window.retirologyRothTax = conversionTax;
+            var $ = function (id) { return document.getElementById(id); };
+            var fmt = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+            function update() {
+              var st = $("rc-status").value, conv = parseFloat($("rc-conv").value), other = parseFloat($("rc-other").value || "0");
+              if (!(conv >= 0) || !(other >= 0)) { ["rc-tax", "rc-rate", "rc-top", "rc-free"].forEach(function (i) { $(i).textContent = "–"; }); return; }
+              var o = conversionTax(st, conv, other);
+              $("rc-tax").textContent = fmt(o.tax);
+              $("rc-rate").textContent = conv > 0 ? (o.tax / conv * 100).toFixed(1) + "%" : "–";
+              $("rc-top").textContent = o.top ? Math.round(o.top * 100) + "%" : "0% (within the standard deduction)";
+              $("rc-free").textContent = "January 1, " + (YEAR + 5);
+              var room = T[st].sd - other;
+              $("rc-note").textContent = room > 0 ? "The first " + fmt(Math.min(room, conv)) + " of the conversion is covered by the standard deduction, so it's tax-free." : "";
+            }
+            ["rc-status", "rc-conv", "rc-other"].forEach(function (id) { $(id).addEventListener("input", update); });
+            update();
+          })();
+        </script>
         <p>Compare that with the 22%–24% many people paid on the same money while working, or the higher bracket Required Minimum Distributions can push you into later.</p>
 
         <h2>The five-year bridge</h2>
@@ -238,6 +314,10 @@
         <h2>Common questions</h2>
         <div class="not-prose divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
           <details class="group p-5">
+            <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-slate-900">How much tax will I pay on a Roth conversion?</span><span class="chev text-slate-500"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd"/></svg></span></summary>
+            <p class="mt-3 mb-0">A conversion is taxed as ordinary income on top of your other income. With no other income, the standard deduction covers the first part of it (in 2027, $33,200 for a married couple and $16,600 for a single filer) and the next part is taxed at 10% and 12%. The calculator in this guide shows the federal tax for your own amount; state tax depends on where you live.</p>
+          </details>
+          <details class="group p-5">
             <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-slate-900">How long do you have to wait to withdraw a Roth conversion?</span><span class="chev text-slate-500"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd"/></svg></span></summary>
             <p class="mt-3 mb-0">Five years for each conversion, counted from January 1 of the year you convert. A conversion made any time in 2027 can be withdrawn penalty-free from January 1, 2032. After 59½ the wait no longer applies to converted money.</p>
           </details>
@@ -268,7 +348,7 @@
 
         <h2>Keep reading</h2>
         <ul>
-          <li><a href="aca-subsidy-cliff.html">The ACA subsidy cliff in 2027, for early retirees</a></li>
+          <li><a href="aca-subsidy-cliff.html">ACA subsidy calculator and the 2027 cliff, for early retirees</a></li>
           <li><a href="rule-of-55-vs-72t.html">Rule of 55 vs. 72(t): what&#x27;s the difference?</a></li>
           <li><a href="72t-sepp.html">72(t) SEPP calculator and rules: substantially equal periodic payments</a></li>
           <li><a href="monte-carlo-success-rate.html">What your Monte Carlo success rate really means</a></li>
@@ -295,6 +375,7 @@
             <li><a href="../index.html#features" class="hover:text-slate-900">Features</a></li>
             <li><a href="../index.html#pricing" class="hover:text-slate-900">Pricing</a></li>
             <li><a href="../changelog.html" class="hover:text-slate-900">Changelog</a></li>
+            <li><a href="../download.html#refunds" class="hover:text-slate-900">Refunds</a></li>
             <li><a href="../privacy.html" class="hover:text-slate-900">Privacy</a></li>
           </ul>
         </div>
