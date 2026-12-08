@@ -5,8 +5,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <title>How to Calculate Your FI Number (Beyond the 4% Rule) | Retirology</title>
-  <meta name="description" content="Your FI number is how much you need invested to retire. Why 25× spending is only a start, and how taxes, healthcare and Social Security change it." />
+  <title>FI Number and Coast FI Calculator (Beyond the 4% Rule) | Retirology</title>
+  <meta name="description" content="Calculate your FI number and Coast FI, then see why 25× spending is only a start and how taxes, healthcare and Social Security change the real target." />
   <link rel="canonical" href="https://retirology.app/guides/fi-number.html" />
 
   <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico?v=badbeb0766" />
@@ -16,15 +16,15 @@
 
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Retirology" />
-  <meta property="og:title" content="How to Calculate Your FI Number (Beyond the 4% Rule) | Retirology" />
-  <meta property="og:description" content="Your FI number is how much you need invested to retire. Why 25× spending is only a start, and how taxes, healthcare and Social Security change it." />
+  <meta property="og:title" content="FI Number and Coast FI Calculator (Beyond the 4% Rule) | Retirology" />
+  <meta property="og:description" content="Calculate your FI number and Coast FI, then see why 25× spending is only a start and how taxes, healthcare and Social Security change the real target." />
   <meta property="og:url" content="https://retirology.app/guides/fi-number.html" />
   <meta property="og:image" content="https://retirology.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How to Calculate Your FI Number (Beyond the 4% Rule) | Retirology" />
-  <meta name="twitter:description" content="Your FI number is how much you need invested to retire. Why 25× spending is only a start, and how taxes, healthcare and Social Security change it." />
+  <meta name="twitter:title" content="FI Number and Coast FI Calculator (Beyond the 4% Rule) | Retirology" />
+  <meta name="twitter:description" content="Calculate your FI number and Coast FI, then see why 25× spending is only a start and how taxes, healthcare and Social Security change the real target." />
   <meta name="twitter:image" content="https://retirology.app/assets/og-image.png" />
 
   <link rel="stylesheet" href="../styles/site.css?v=4ce1ab74bf" />
@@ -34,7 +34,7 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "How to work out your FI number",
-  "description": "Your FI number is how much you need invested to retire. Why 25× spending is only a start, and how taxes, healthcare and Social Security change it.",
+  "description": "Calculate your FI number and Coast FI, then see why 25× spending is only a start and how taxes, healthcare and Social Security change the real target.",
   "mainEntityOfPage": "https://retirology.app/guides/fi-number.html",
   "datePublished": "2026-10-10",
   "dateModified": "2026-12-08",
@@ -86,6 +86,14 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Coast FI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The amount you'd need invested today for growth alone, with no more saving, to reach your FI number by the age you want to retire. Once you pass it you could stop saving for retirement and only cover your current spending. The calculator on this page works it out from your spending, withdrawal rate, savings and an expected return after inflation."
+      }
+    },
     {
       "@type": "Question",
       "name": "What is the 4% rule?",
@@ -188,6 +196,72 @@
         <h2>Why early retirees often use a lower rate</h2>
         <p>The 4% rule was tested over 30 years. Retire at 45 and your money may need to last 50. Over longer periods the historically safe rate drops, which is why many early retirees plan around 3.25% to 3.5%, unless other income such as Social Security will cover part of their spending later.</p>
 
+        <h2>FI number and Coast FI calculator</h2>
+        <p>Try the shortcut with your own numbers, plus Coast FI: the point where growth alone, with no more saving, would get you there.</p>
+        <div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="fi-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Yearly spending in retirement
+              <input id="fc-spend" type="number" inputmode="decimal" min="0" step="1000" value="60000" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Withdrawal rate (%)
+              <input id="fc-swr" type="number" inputmode="decimal" min="1" max="10" step="0.05" value="3.5" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Invested now
+              <input id="fc-have" type="number" inputmode="decimal" min="0" step="1000" value="400000" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Your age
+              <input id="fc-age" type="number" inputmode="numeric" min="18" max="80" step="1" value="40" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Retire at
+              <input id="fc-ret" type="number" inputmode="numeric" min="19" max="90" step="1" value="55" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Return after inflation (%)
+              <input id="fc-real" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="5" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+          </form>
+          <div class="table-wrap mt-5">
+            <table>
+              <tbody>
+                <tr><td>FI number (spending ÷ withdrawal rate)</td><td class="num font-semibold text-slate-900" id="fc-fi">–</td></tr>
+                <tr><td>Coast FI number today</td><td class="num" id="fc-coast">–</td></tr>
+                <tr><td>Your savings alone reach the FI number at</td><td class="num" id="fc-when">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-slate-700" id="fc-note" aria-live="polite"></p>
+          <p class="mt-2 text-xs text-slate-500">All in today's dollars. Coast FI is what you'd need invested now for growth alone, with no more saving, to reach the FI number by the age you retire. A rule of thumb: it leaves out taxes, healthcare, Social Security and market swings, which Retirology's plan-based target includes.</p>
+        </div>
+        <script>
+          // FI number and Coast FI (rule of thumb, today's dollars).
+          (function () {
+            function fi(spend, swr, have, age, ret, real) {
+              var target = spend / swr, years = ret - age, coast = target / Math.pow(1 + real, Math.max(0, years));
+              var when = have >= target ? age : (have > 0 && real > 0 ? age + Math.log(target / have) / Math.log(1 + real) : null);
+              return { target: target, coast: coast, when: when, reached: have >= coast };
+            }
+            window.retirologyCoastFi = fi;
+            var $ = function (id) { return document.getElementById(id); };
+            var fmt = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+            function update() {
+              var spend = parseFloat($("fc-spend").value), swr = parseFloat($("fc-swr").value) / 100, have = parseFloat($("fc-have").value || "0"),
+                  age = parseFloat($("fc-age").value), ret = parseFloat($("fc-ret").value), real = parseFloat($("fc-real").value) / 100;
+              if (!(spend > 0) || !(swr > 0) || !(have >= 0) || !(age > 0) || !(ret > age) || !(real >= 0)) {
+                ["fc-fi", "fc-coast", "fc-when"].forEach(function (i) { $(i).textContent = "–"; });
+                $("fc-note").textContent = "Enter your spending, a withdrawal rate, and a retirement age after your current age."; return;
+              }
+              var o = fi(spend, swr, have, age, ret, real);
+              $("fc-fi").textContent = fmt(o.target);
+              $("fc-coast").textContent = fmt(o.coast);
+              $("fc-when").textContent = o.when === null ? "—" : (o.when <= age ? "now" : "age " + Math.ceil(o.when));
+              $("fc-note").textContent = have >= o.target ? "You're at your FI number by this rule of thumb."
+                : o.reached ? "You've reached Coast FI: with no more saving, growth alone gets you to the FI number by " + ret + "."
+                : "You're " + fmt(o.coast - have) + " short of Coast FI for retiring at " + ret + ".";
+            }
+            ["fc-spend", "fc-swr", "fc-have", "fc-age", "fc-ret", "fc-real"].forEach(function (id) { $(id).addEventListener("input", update); });
+            update();
+          })();
+        </script>
+
         <h2>What the shortcut leaves out</h2>
         <ul>
           <li><strong>Taxes.</strong> A dollar in a Traditional 401(k) isn't a dollar of spending; it still owes income tax. A Roth-heavy portfolio needs less than a Traditional-heavy one.</li>
@@ -212,6 +286,10 @@
 
         <h2>Common questions</h2>
         <div class="not-prose divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          <details class="group p-5">
+            <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-slate-900">What is Coast FI?</span><span class="chev text-slate-500"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd"/></svg></span></summary>
+            <p class="mt-3 mb-0">The amount you'd need invested today for growth alone, with no more saving, to reach your FI number by the age you want to retire. Once you pass it you could stop saving for retirement and only cover your current spending. The calculator on this page works it out from your spending, withdrawal rate, savings and an expected return after inflation.</p>
+          </details>
           <details class="group p-5">
             <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-slate-900">What is the 4% rule?</span><span class="chev text-slate-500"><svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd"/></svg></span></summary>
             <p class="mt-3 mb-0">A rule of thumb from 1990s research: withdrawing 4% of your starting portfolio, then adjusting for inflation each year, survived every 30-year US historical period studied. Multiplying spending by 25 is the same rule in reverse.</p>
@@ -243,6 +321,7 @@
 
         <h2>Keep reading</h2>
         <ul>
+          <li><a href="2027-tax-limits.html">2027 tax brackets and limits for early retirees</a></li>
           <li><a href="roth-conversion-ladder.html">The Roth conversion ladder, explained</a></li>
           <li><a href="aca-subsidy-cliff.html">ACA subsidy calculator and the 2027 cliff, for early retirees</a></li>
           <li><a href="rule-of-55-vs-72t.html">Rule of 55 vs. 72(t): what&#x27;s the difference?</a></li>

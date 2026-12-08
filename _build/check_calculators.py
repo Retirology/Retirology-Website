@@ -29,7 +29,8 @@ const fs = require("fs");
 const els = {};
 // Starting values the pages' own first update() reads (the real defaults).
 const start = { "sc-bal": "500000", "sc-age": "50", "sc-rate": "5", "ac-inc": "60000", "ac-prem": "24000",
-                "ac-size": "2", "ac-state": "NC", "rc-status": "mfj", "rc-conv": "60000", "rc-other": "0" };
+                "ac-size": "2", "ac-state": "NC", "rc-status": "mfj", "rc-conv": "60000", "rc-other": "0",
+                "fc-spend": "60000", "fc-swr": "3.5", "fc-have": "400000", "fc-age": "40", "fc-ret": "55", "fc-real": "5" };
 const el = (id) => (els[id] ||= { value: start[id] ?? "", textContent: "", addEventListener() {} });
 global.window = global; global.document = { getElementById: el };
 for (const f of process.argv.slice(2, -1)) eval(fs.readFileSync(f, "utf8"));
@@ -38,6 +39,7 @@ const out = {};
 out.sepp = cases.sepp.map(([b, a, r, m]) => window.retirologySepp(b, a, m, r));
 out.aca = cases.aca.map(([inc, n, st, p]) => { const o = window.retirologyAca(inc, n, st, p); return [o.fpl, o.cost]; });
 out.roth = cases.roth.map(([st, c, o]) => window.retirologyRothTax(st, c, o).tax);
+out.fi = cases.fi.map((a) => { const o = window.retirologyCoastFi(...a); return [o.target, o.coast, o.when]; });
 console.log(JSON.stringify(out));
 """
 
@@ -59,12 +61,15 @@ def main() -> int:
                 for st in states for p in (0, 12_000, 24_000)],
         "roth": [[st, c, o] for st in ("single", "mfj", "hoh") for c in (0, 10_000, 40_000, 60_000, 150_000, 400_000)
                  for o in (0, 15_000, 50_000, 120_000)],
+        "fi": [[sp, w, h, a, r, g] for sp in (40_000, 90_000) for w in (0.03, 0.04) for h in (0, 250_000, 3_000_000)
+               for a in (30, 45) for r in (50, 62) for g in (0.0, 0.05)],
     }
     with tempfile.TemporaryDirectory() as d:
         files = []
         for name, page, marker in (("sepp.js", "guides/72t-sepp.html", "72(t) SEPP payments"),
                                    ("aca.js", "guides/aca-subsidy-cliff.html", "ACA premium tax credit"),
-                                   ("roth.js", "guides/roth-conversion-ladder.html", "Federal tax on a Roth conversion")):
+                                   ("roth.js", "guides/roth-conversion-ladder.html", "Federal tax on a Roth conversion"),
+                                   ("fi.js", "guides/fi-number.html", "FI number and Coast FI")):
             p = Path(d) / name
             p.write_text(script(page, marker))
             files.append(str(p))
@@ -93,6 +98,14 @@ def main() -> int:
         if abs(v - want) > 0.01:
             bad.append(("roth", st, c, o, v, want))
 
+    import math
+    for (sp, w, h, a, r, g), (target, coast, when) in zip(cases["fi"], js["fi"]):
+        t = sp / w
+        c = t / (1 + g) ** max(0, r - a)
+        wn = a if h >= t else (a + math.log(t / h) / math.log(1 + g) if h > 0 and g > 0 else None)
+        if abs(target - t) > 0.01 or abs(coast - c) > 0.01 or (when is None) != (wn is None) or (wn is not None and abs(when - wn) > 1e-6):
+            bad.append(("fi", sp, w, h, a, r, g, (target, coast, when), (t, c, wn)))
+
     n = sum(len(v) for v in cases.values())
     if bad:
         for b in bad[:20]:
@@ -100,7 +113,7 @@ def main() -> int:
         print(f"{len(bad)} of {n} cases differ from the engine")
         return 1
     print(f"All {n} calculator cases match the engine ({len(cases['sepp'])} SEPP, "
-          f"{len(cases['aca'])} ACA, {len(cases['roth'])} Roth conversion; {Y} figures).")
+          f"{len(cases['aca'])} ACA, {len(cases['roth'])} Roth conversion, {len(cases['fi'])} FI; {Y} figures).")
     return 0
 
 

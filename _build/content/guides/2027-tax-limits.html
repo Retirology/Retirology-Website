@@ -1,0 +1,60 @@
+<!--
+{
+  "order": 0.5,
+  "published": "2026-12-08",
+  "short": "2027 brackets and limits",
+  "title": "2027 Tax Brackets, Contribution Limits and IRMAA for Early Retirees | Retirology",
+  "h1": "2027 tax brackets and limits for early retirees",
+  "description": "Every 2027 figure an early retiree plans around: federal brackets, the standard deduction, the 0% capital-gains line, 401(k), IRA and HSA limits, IRA income limits, IRMAA tiers and the ACA cliff.",
+  "lede": "The 2027 numbers that shape an early retirement, in one place: how far the low brackets reach for Roth conversions, how much you can still save, where Medicare surcharges start, and where the ACA subsidy ends.",
+  "card": "Federal brackets, the standard deduction, the 0% capital-gains line, contribution limits, IRMAA tiers and the ACA cliff for 2027.",
+  "cta_heading": "See what these limits mean for your plan",
+  "cta_text": "Retirology applies every one of these figures to each year of your plan: how much to convert to Roth, which account to draw from, where to hold your income for ACA subsidies, and what IRMAA will cost after 65.",
+  "faq": [
+    [
+      "What is the 2027 standard deduction?",
+      "$16,600 for single filers, $33,200 for married couples filing jointly and $24,925 for heads of household, plus $2,100 for each single filer 65 or older ($1,700 each for married filers). The 2025 law's $6,000 senior deduction also applies through 2028."
+    ],
+    [
+      "What are the 2027 401(k) and IRA limits?",
+      "You can put $25,500 into a 401(k), 403(b), 457(b) or TSP, plus an $8,500 catch-up from age 50 (or $11,750 at ages 60 to 63). The IRA limit is $7,500, plus $1,100 from age 50."
+    ],
+    [
+      "Where does IRMAA start in 2027?",
+      "2027 Medicare premiums are based on 2025 income. Surcharges start above $112,000 of modified AGI for a single person and $224,000 for a married couple filing jointly."
+    ],
+    [
+      "How much can I convert to Roth tax-free in 2027?",
+      "With no other income, up to the standard deduction: $16,600 single or $33,200 married filing jointly. After that the 10% bracket runs to $12,800 of taxable income single ($25,600 joint) and the 12% bracket to $52,025 ($104,050)."
+    ]
+  ]
+}
+-->
+        <h2>Federal income tax brackets</h2>
+        <p>The rates apply to taxable income, after the standard deduction. For early retirees the 10% and 12% brackets matter most: they're the cheap room for <a href="roth-conversion-ladder.html">Roth conversions</a> before Social Security and RMDs fill them.</p>
+        {{calc:limits_brackets}}
+
+        <h2>Standard deduction and capital gains</h2>
+        <p>Long-term gains and qualified dividends are taxed at 0% while total taxable income stays under the first line below, which is what makes gain harvesting work in low-income years.</p>
+        {{calc:limits_deductions}}
+
+        <h2>How much you can save</h2>
+        <p>Limits on your own contributions; employer matches come on top.</p>
+        {{calc:limits_contributions}}
+
+        <h2>IRA income limits</h2>
+        <p>Above these incomes you can't contribute directly to a Roth IRA, or deduct a Traditional IRA contribution if you (or your spouse) have a workplace plan. Inside the ranges the limit is reduced.</p>
+        {{calc:limits_ira_income}}
+
+        <h2>Medicare and IRMAA</h2>
+        {{calc:limits_medicare}}
+        <p>Large Roth conversions at 63 and 64 show up here two years later, so plan the years before Medicare with IRMAA in mind.</p>
+
+        <h2>The ACA subsidy cliff</h2>
+        {{calc:limits_aca}}
+        <p class="text-sm text-slate-500">*In states that expanded Medicaid, income under 138% of the poverty line usually means Medicaid rather than a marketplace credit. Work out your own premium with the <a href="aca-subsidy-cliff.html#aca-calc">ACA subsidy calculator</a>.</p>
+
+        <h2>Other figures</h2>
+        {{calc:limits_other}}
+
+        <p class="text-sm text-slate-500">From the IRS (Rev. Proc. 2026-35, Notice 2026-66, Rev. Proc. 2026-24), SSA, CMS and HHS, as loaded in Retirology's planning engine. General information, not tax advice.</p>

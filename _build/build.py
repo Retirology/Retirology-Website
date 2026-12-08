@@ -1085,8 +1085,180 @@ def _roth_conversion_calculator() -> str:
         </script>"""
 
 
+# ─────────────── base-year limits page (guides/YYYY-tax-limits) ───────────────
+# Every figure from the app's own year-keyed tables for taxcalc.YEAR.
+
+def _limits_brackets() -> str:
+    te, yr, fed = taxcalc.tax_engine, taxcalc.YEAR, taxcalc.FED
+    cols = ("single", "mfj", "hoh")
+    br = {st: fed.ordinary_brackets(st, yr) for st in cols}
+    def rng(st, i):
+        lo = 0 if i == 0 else br[st][i - 1][0]
+        hi = br[st][i][0]
+        return f"Over {money(lo)}" if hi == float("inf") else (f"Up to {money(hi)}" if lo == 0 else f"{money(lo)} – {money(hi)}")
+    rows = [[f"{br['single'][i][1] * 100:g}%", *(rng(st, i) for st in cols)] for i in range(len(br["single"]))]
+    return _table(["Rate", "Single", "Married filing jointly", "Head of household"], rows, num_from=9)
+
+
+def _limits_deductions() -> str:
+    te, yr, fed = taxcalc.tax_engine, taxcalc.YEAR, taxcalc.FED
+    a65 = te.ADDITIONAL_STD_DEDUCTION_65[yr]
+    rows = [
+        ["Standard deduction", money(fed.standard_deduction("single", yr)), money(fed.standard_deduction("mfj", yr)), money(fed.standard_deduction("hoh", yr))],
+        ["Extra at 65 or older (each person)", money(a65["unmarried"]), money(a65["married"]), money(a65["unmarried"])],
+        ["0% long-term gains and qualified dividends, taxable income up to", *(money(fed.ltcg_brackets(st, yr)[0][0]) for st in ("single", "mfj", "hoh"))],
+        ["15% long-term gains, up to (20% above)", *(money(fed.ltcg_brackets(st, yr)[1][0]) for st in ("single", "mfj", "hoh"))],
+    ]
+    return _table(["", "Single", "Married filing jointly", "Head of household"], rows)
+
+
+def _limits_contributions() -> str:
+    from retirology.core import recommendations
+    c = recommendations.CONTRIBUTION_CAPS_BY_YEAR[taxcalc.YEAR]
+    lo, hi = c["401k_super_catchup_ages"]
+    rows = [
+        ["401(k), 403(b), 457(b) and TSP: your contributions", money(c["401k_base"])],
+        [f"Catch-up from age {c['401k_catchup_age']}", "+" + money(c["401k_catchup_amount"])],
+        [f"Catch-up at ages {lo}–{hi} (instead of the one above)", "+" + money(c["401k_super_catchup_amount"])],
+        ["IRA (Traditional and Roth combined)", money(c["ira_base"])],
+        [f"IRA catch-up from age {c['ira_catchup_age']}", "+" + money(c["ira_catchup_amount"])],
+        ["HSA, self-only coverage", money(c["hsa_self"])],
+        ["HSA, family coverage", money(c["hsa_family"])],
+        ["HSA catch-up from age 55", "+$1,000"],
+    ]
+    return _table(["Account", f"{taxcalc.YEAR} limit"], rows)
+
+
+def _limits_ira_income() -> str:
+    from retirology.core import paycheck
+    yr = taxcalc.YEAR
+    roth, trad = paycheck.ROTH_IRA_PHASEOUT_BY_YEAR[yr], paycheck.TRAD_IRA_DEDUCTION_PHASEOUT_COVERED_BY_YEAR[yr]
+    spouse = paycheck.TRAD_IRA_DEDUCTION_PHASEOUT_SPOUSE_COVERED_BY_YEAR[yr]
+    r = lambda t: f"{money(t[0])} – {money(t[1])}"
+    rows = [
+        ["Roth IRA contributions phase out", r(roth["single"]), r(roth["mfj"])],
+        ["Traditional IRA deduction phases out, if you have a workplace plan", r(trad["single"]), r(trad["mfj"])],
+        ["… if only your spouse has one", "—", r(spouse)],
+    ]
+    return _table(["Modified AGI", "Single / head of household", "Married filing jointly"], rows)
+
+
+def _limits_medicare() -> str:
+    te, yr = taxcalc.tax_engine, taxcalc.YEAR
+    s, j = te.irmaa_brackets("single"), te.irmaa_brackets("mfj")
+    rows = [[f"Over {money(s[i][0])}" + (" (top tier)" if i == len(s) - 1 else ""),
+             f"Over {money(j[i][0])}", "+" + money(s[i][1]) + " a year"] for i in range(len(s))]
+    base = f"Part B's standard premium is ${te.MEDICARE_PART_B_MONTHLY[yr]:,.2f} a month in {yr}. Above these incomes each person pays more for Part B and Part D (IRMAA), set by income from two years earlier ({yr - 2}):"
+    return f"<p>{base}</p>\n        " + _table([f"{yr - 2} MAGI, single", "Married filing jointly", "Extra per person"], rows)
+
+
+def _limits_other() -> str:
+    te, yr = taxcalc.tax_engine, taxcalc.YEAR
+    from retirology.core import paycheck
+    sd_years = te.SENIOR_DEDUCTION_YEARS
+    rows = [
+        ["Senior deduction (each person 65+)", f"{money(te.SENIOR_DEDUCTION_AMOUNT)}, reduced by {te.SENIOR_DEDUCTION_PHASEOUT_RATE * 100:g}% of MAGI over {money(te.SENIOR_DEDUCTION_THRESHOLD['other'])} ({money(te.SENIOR_DEDUCTION_THRESHOLD['joint'])} joint); {min(sd_years)}–{max(sd_years)} only"],
+        ["Qualified charitable distributions (from 70½, each IRA owner)", money(te.QCD_LIMIT[yr])],
+        ["Social Security wage base", money(paycheck.SS_WAGE_BASE[yr])],
+        ["Net investment income tax", f"{te.NIIT_RATE * 100:g}% above {money(te.NIIT_THRESHOLD['other'])} MAGI ({money(te.NIIT_THRESHOLD['joint'])} joint), not indexed"],
+    ]
+    return _table(["", f"{yr}"], rows, num_from=9)
+
+
+def _limits_aca() -> str:
+    te, yr = taxcalc.tax_engine, taxcalc.YEAR
+    sched = te.aca_schedule(yr)
+    rows = []
+    for n in (1, 2, 3, 4):
+        line = te.aca_fpl_base("single", n - 1, yr)
+        rows.append([f"{n} {'person' if n == 1 else 'people'}", money(line), money(1.38 * line), money(4 * line)])
+    lo, hi = sched.bands[0][2], sched.bands[-1][3]
+    return (f"<p>Marketplace plans for {yr} use the {yr - 1} poverty guidelines (48 states and DC; Alaska and Hawaii are higher). "
+            f"You pay {lo * 100:.2f}% to {hi * 100:.2f}% of income for the benchmark silver plan; above 400% there's no credit.</p>\n        "
+            + _table(["Household", "Poverty line", "138% (Medicaid line*)", "400% (the cliff)"], rows))
+
+
+def _coast_fi_calculator() -> str:
+    """FI number and Coast FI from the rule of thumb (spending ÷ withdrawal
+    rate, grown at a real return) — the guide's own shortcut, labelled as
+    such beside the app's plan-based target. Plain arithmetic, no engine
+    tables; `_build/check_calculators.py` checks it against the same formula
+    in Python."""
+    return f"""<div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6" id="fi-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Yearly spending in retirement
+              <input id="fc-spend" type="number" inputmode="decimal" min="0" step="1000" value="60000" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Withdrawal rate (%)
+              <input id="fc-swr" type="number" inputmode="decimal" min="1" max="10" step="0.05" value="3.5" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Invested now
+              <input id="fc-have" type="number" inputmode="decimal" min="0" step="1000" value="400000" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Your age
+              <input id="fc-age" type="number" inputmode="numeric" min="18" max="80" step="1" value="40" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Retire at
+              <input id="fc-ret" type="number" inputmode="numeric" min="19" max="90" step="1" value="55" {_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Return after inflation (%)
+              <input id="fc-real" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="5" {_INPUT} />
+            </label>
+          </form>
+          <div class="table-wrap mt-5">
+            <table>
+              <tbody>
+                <tr><td>FI number (spending ÷ withdrawal rate)</td><td class="num font-semibold text-slate-900" id="fc-fi">–</td></tr>
+                <tr><td>Coast FI number today</td><td class="num" id="fc-coast">–</td></tr>
+                <tr><td>Your savings alone reach the FI number at</td><td class="num" id="fc-when">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-slate-700" id="fc-note" aria-live="polite"></p>
+          <p class="mt-2 text-xs text-slate-500">All in today's dollars. Coast FI is what you'd need invested now for growth alone, with no more saving, to reach the FI number by the age you retire. A rule of thumb: it leaves out taxes, healthcare, Social Security and market swings, which Retirology's plan-based target includes.</p>
+        </div>
+        <script>
+          // FI number and Coast FI (rule of thumb, today's dollars).
+          (function () {{
+            function fi(spend, swr, have, age, ret, real) {{
+              var target = spend / swr, years = ret - age, coast = target / Math.pow(1 + real, Math.max(0, years));
+              var when = have >= target ? age : (have > 0 && real > 0 ? age + Math.log(target / have) / Math.log(1 + real) : null);
+              return {{ target: target, coast: coast, when: when, reached: have >= coast }};
+            }}
+            window.retirologyCoastFi = fi;
+            var $ = function (id) {{ return document.getElementById(id); }};
+            var fmt = function (v) {{ return "$" + Math.round(v).toLocaleString("en-US"); }};
+            function update() {{
+              var spend = parseFloat($("fc-spend").value), swr = parseFloat($("fc-swr").value) / 100, have = parseFloat($("fc-have").value || "0"),
+                  age = parseFloat($("fc-age").value), ret = parseFloat($("fc-ret").value), real = parseFloat($("fc-real").value) / 100;
+              if (!(spend > 0) || !(swr > 0) || !(have >= 0) || !(age > 0) || !(ret > age) || !(real >= 0)) {{
+                ["fc-fi", "fc-coast", "fc-when"].forEach(function (i) {{ $(i).textContent = "–"; }});
+                $("fc-note").textContent = "Enter your spending, a withdrawal rate, and a retirement age after your current age."; return;
+              }}
+              var o = fi(spend, swr, have, age, ret, real);
+              $("fc-fi").textContent = fmt(o.target);
+              $("fc-coast").textContent = fmt(o.coast);
+              $("fc-when").textContent = o.when === null ? "—" : (o.when <= age ? "now" : "age " + Math.ceil(o.when));
+              $("fc-note").textContent = have >= o.target ? "You're at your FI number by this rule of thumb."
+                : o.reached ? "You've reached Coast FI: with no more saving, growth alone gets you to the FI number by " + ret + "."
+                : "You're " + fmt(o.coast - have) + " short of Coast FI for retiring at " + ret + ".";
+            }}
+            ["fc-spend", "fc-swr", "fc-have", "fc-age", "fc-ret", "fc-real"].forEach(function (id) {{ $(id).addEventListener("input", update); }});
+            update();
+          }})();
+        </script>"""
+
+
 COMPUTED = {
+    "limits_brackets": _limits_brackets,
+    "limits_deductions": _limits_deductions,
+    "limits_contributions": _limits_contributions,
+    "limits_ira_income": _limits_ira_income,
+    "limits_medicare": _limits_medicare,
+    "limits_other": _limits_other,
+    "limits_aca": _limits_aca,
     "aca_calculator": _aca_calculator,
+    "coast_fi_calculator": _coast_fi_calculator,
     "roth_conversion_calculator": _roth_conversion_calculator,
     "sepp_calculator": _sepp_calculator,
     "sepp_by_age": _sepp_by_age,
