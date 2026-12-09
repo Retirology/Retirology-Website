@@ -54,3 +54,16 @@ RETIROLOGY_APP_DIR=../Retirology_App_2027 ../Retirology_App_2027/backend/.venv/b
 - **After adding or changing Tailwind classes** anywhere: run `build-css.mjs`.
 - **Competitor prices** in `content/alternatives/` were checked October 2026;
   re-check them when you touch those pages.
+
+## Telling Bing about changes (IndexNow)
+
+`_build/indexnow.py` sends changed page URLs to IndexNow (Bing, Yandex and
+others; Google reads the sitemap instead). The key is the `<32 hex>.txt`
+file at the site root; keep it. `_build/release.sh` runs it after each
+release. After any other push that changes pages, once it's live:
+
+```bash
+python3 _build/indexnow.py <commit before the push>..HEAD
+```
+
+`--all` sends every sitemap URL; `--dry-run` lists without sending.

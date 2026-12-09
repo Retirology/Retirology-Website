@@ -7,8 +7,9 @@
 # Write the changelog entry first (<article id="v2027-0-1"> in changelog.html,
 # snippet in Retirology_Stuff/0-Retirology-Release-Process.md). This script
 # then: updates version.json, rebuilds (CSS, pages, sitemap), checks the
-# calculators against the engine, commits, pushes main, and waits until
-# retirology.app/version.json shows the new version.
+# calculators against the engine, commits, pushes main, waits until
+# retirology.app/version.json shows the new version, and tells Bing and the
+# other IndexNow engines which pages changed (_build/indexnow.py).
 #
 # RETIROLOGY_APP_DIR picks the app checkout the pages are built from
 # (default ../Retirology_App_2027).
@@ -59,6 +60,7 @@ node _build/build-css.mjs
 "$PY" _build/check_calculators.py || die "a calculator no longer matches the engine"
 
 say "Publish"
+BEFORE="$(git rev-parse HEAD)"
 git add -A
 git commit -qm "Release $VERSION: version.json and rebuilt pages
 
@@ -72,7 +74,12 @@ else
 fi
 for _ in $(seq 1 40); do
   v="$(curl -fsS "https://retirology.app/version.json?nocache=$RANDOM" | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])' 2>/dev/null || true)"
-  if [[ "$v" == "$VERSION" ]]; then echo "live: retirology.app/version.json → $v"; exit 0; fi
+  if [[ "$v" == "$VERSION" ]]; then
+    echo "live: retirology.app/version.json → $v"
+    # Not fatal: the engines also read the sitemap; rerun by hand if it fails.
+    python3 _build/indexnow.py "$BEFORE..HEAD" || echo "IndexNow didn't take it — run: python3 _build/indexnow.py $BEFORE..HEAD"
+    exit 0
+  fi
   sleep 10
 done
 die "version.json isn't live after ~7 minutes — if GitHub Pages hung, push an empty commit"
