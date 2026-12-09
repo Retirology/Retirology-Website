@@ -27,6 +27,7 @@ from pathlib import Path
 
 import yaml
 
+import statecalc
 import taxcalc
 from taxcalc import EXAMPLES, compute, state_tax
 
@@ -470,7 +471,8 @@ def examples_html(d: dict, ranks: dict) -> str:
             </tbody>
           </table>
         </div>
-        <p class="text-sm text-slate-500">State income tax only, before local taxes, property tax relief and credits not listed above. Federal income tax is extra and the same in every state.</p>"""
+        <p class="text-sm text-slate-500">State income tax only, before local taxes, property tax relief and credits not listed above. Federal income tax is extra and the same in every state.</p>
+        <p>To compare {n} with every other state on your own income, try the <a href="index.html#calculator">retirement tax calculator for all 50 states</a>.</p>"""
 
 
 EARLY_AGES = (50, 55, 60, 62, 65)
@@ -655,6 +657,116 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
                  faq_ld(faq), breadcrumb_ld(trail)])
 
 
+STATE_CALC_INPUT = ('class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base '
+                    'font-normal text-slate-900"')
+
+
+def state_calculator_html(states: list[dict]) -> str:
+    """'Your retirement tax in every state': the form, the ranked table and
+    the script. The figures come from retirement-taxes/data/*.json, written
+    by statecalc.build from the app's engine; checked by
+    _build/check_calculators.py."""
+    info = {s["code"]: [s["state"], s["slug"], bool(s.get("carried"))] for s in states}
+    sel = lambda opts, cur: "".join(  # noqa: E731
+        f'<option value="{v}"{" selected" if v == cur else ""}>{esc(lab)}</option>' for v, lab in opts)
+    ss_opts = [(str(v), "None" if v == 0 else money(v)) for v in statecalc.SS]
+    homes = [("", "Choose a state")] + [(s["code"], s["state"]) for s in states]
+    carried = sum(1 for s in states if s.get("carried"))
+    carried_note = (f" States marked * hadn't published {Y} figures yet; they use {Y - 1}'s, raised for inflation "
+                    "where the state adjusts them each year." if carried else "")
+    return f"""        <h2 id="calculator" class="scroll-mt-24">Your retirement tax in every state</h2>
+        <p>Enter your own retirement income to see what each state would charge you in {Y}, ranked from lowest to highest.</p>
+        <div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6" id="state-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Filing status
+              <select id="cs-status" {STATE_CALC_INPUT}>{sel(statecalc.STATUSES, "mfj")}</select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Age
+              <select id="cs-age" {STATE_CALC_INPUT}>{sel([(k, l) for k, l, _ in statecalc.AGES], "65")}</select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Your state (optional)
+              <select id="cs-home" {STATE_CALC_INPUT}>{sel(homes, "")}</select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Retirement income, per year
+              <input id="cs-w" type="number" inputmode="decimal" min="0" max="{statecalc.MAX_W}" step="1000" value="60000" {STATE_CALC_INPUT} />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Comes from
+              <select id="cs-kind" {STATE_CALC_INPUT}>{sel(statecalc.KINDS, "ira")}</select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Social Security, per year
+              <select id="cs-ss" {STATE_CALC_INPUT}>{sel(ss_opts, "40000")}</select>
+            </label>
+          </form>
+          <p class="mt-5 text-sm text-slate-700" id="cs-sum" aria-live="polite">Loading…</p>
+          <div class="table-wrap mt-3">
+            <table>
+              <thead><tr><th class="num">#</th><th>State</th><th class="num">Tax</th><th class="num">Share</th><th class="hidden sm:table-cell w-48"><span class="sr-only">Compared</span></th></tr></thead>
+              <tbody id="cs-rows"></tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-xs text-slate-500">State income tax for {Y}, before local taxes. A married couple's income is split evenly and both spouses are the age chosen; Social Security is the household's total, in $5,000 steps. Interest, dividends and capital gains aren't included. Calculated with Retirology's tax engine (the same figures as each state's page), to within about a dollar.{carried_note} An estimate, not tax advice.</p>
+        </div>
+        <script>
+          // Retirement tax in every state ({Y}), from Retirology's engine.
+          (function () {{
+            var INFO = {json.dumps(info, separators=(",", ":"))};
+            function at(cv, w) {{
+              var n = cv.length / 2;
+              if (!n) return 0;
+              if (n === 1 || w <= cv[0]) return cv[1];
+              var lo = 0, hi = n - 1;
+              if (w >= cv[2 * hi]) lo = hi - 1;
+              else while (hi - lo > 1) {{ var m = (lo + hi) >> 1; if (cv[2 * m] <= w) lo = m; else hi = m; }}
+              var x0 = cv[2 * lo], y0 = cv[2 * lo + 1], x1 = cv[2 * lo + 2], y1 = cv[2 * lo + 3];
+              return y0 + (w - x0) * (y1 - y0) / (x1 - x0);
+            }}
+            function taxes(data, ss, w) {{
+              var i = data.ss.indexOf(ss), out = {{}};
+              for (var c in data.states) out[c] = Math.max(0, at(data.states[c][i], w));
+              return out;
+            }}
+            window.retirologyStateTaxes = taxes;
+            if (typeof fetch !== "function" || !document.querySelector) return;
+            var $ = function (id) {{ return document.getElementById(id); }};
+            var fmt = function (v) {{ return "$" + Math.round(v).toLocaleString("en-US"); }};
+            var cache = {{}}, seq = 0;
+            function ord(n) {{ var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }}
+            function render(data) {{
+              var w = parseFloat($("cs-w").value), ss = parseInt($("cs-ss").value, 10), home = $("cs-home").value;
+              if (!(w >= 0) || w > {statecalc.MAX_W}) {{ $("cs-sum").textContent = "Enter your retirement income, up to {money(statecalc.MAX_W)}."; $("cs-rows").innerHTML = ""; return; }}
+              var t = taxes(data, ss, w), total = w + ss;
+              var list = Object.keys(t).map(function (c) {{ return [c, Math.round(t[c])]; }});
+              list.sort(function (a, b) {{ return a[1] - b[1] || (INFO[a[0]][0] < INFO[b[0]][0] ? -1 : 1); }});
+              var max = Math.max(1, list[list.length - 1][1]), rank = 0, rows = [], zero = 0, homeRank = 0;
+              list.forEach(function (r, k) {{
+                if (k === 0 || r[1] !== list[k - 1][1]) rank = k + 1;
+                if (r[1] === 0) zero++;
+                if (r[0] === home) homeRank = rank;
+                var i = INFO[r[0]];
+                rows.push('<tr' + (r[0] === home ? ' class="bg-amber-50"' : '') + '><td class="num">' + rank + '</td><td><a href="' + i[1] + '.html">' + i[0] + '</a>' + (i[2] ? ' *' : '') +
+                  '</td><td class="num font-semibold text-slate-900">' + fmt(r[1]) + '</td><td class="num">' + (total > 0 ? (r[1] / total * 100).toFixed(1) : "0.0") +
+                  '%</td><td class="hidden sm:table-cell"><span class="block h-4 rounded-md bg-brand-green" style="width:' + (r[1] / max * 100).toFixed(1) + '%"></span></td></tr>');
+              }});
+              $("cs-rows").innerHTML = rows.join("");
+              var top = list[list.length - 1], s = zero + " of 51 states (counting DC) would charge nothing on this income. ";
+              if (home) {{
+                s += INFO[home][0] + ": " + fmt(t[home]) + " a year, the " + ord(homeRank) + " lowest of 51.";
+              }} else s += "The most: " + INFO[top[0]][0] + " at " + fmt(top[1]) + " a year.";
+              $("cs-sum").textContent = s;
+            }}
+            function update() {{
+              var file = "data/" + $("cs-status").value + "-" + $("cs-age").value + "-" + $("cs-kind").value + ".json", my = ++seq;
+              if (cache[file]) return render(cache[file]);
+              fetch(file).then(function (r) {{ return r.json(); }}).then(function (d) {{
+                cache[file] = d; if (my === seq) render(d);
+              }}).catch(function () {{ $("cs-sum").textContent = "Couldn't load the state figures. Try reloading the page."; }});
+            }}
+            ["cs-status", "cs-age", "cs-home", "cs-w", "cs-kind", "cs-ss"].forEach(function (id) {{ $(id).addEventListener("input", update); }});
+            update();
+          }})();
+        </script>"""
+
+
 def state_hub(states: list[dict], ranks: dict) -> None:
     path = "retirement-taxes/index.html"
     none = [s for s in states if no_tax(s)]
@@ -718,6 +830,8 @@ def state_hub(states: list[dict], ranks: dict) -> None:
           <div class="rounded-xl border border-slate-200 bg-white p-5"><p class="text-4xl font-extrabold tracking-tight text-slate-900">{len(zero_couple)}</p><p class="mt-1 text-sm text-slate-600">where our example couple pays $0</p></div>
         </div>
 
+{state_calculator_html(states)}
+
         <h2>Every state, side by side</h2>
         <p>The last column is the state income tax for a retired couple, both 67, with $48,000 of Social Security, $40,000 drawn from IRAs and 401(k)s, and $10,000 of qualified dividends, $98,000 in all. Calculated with Retirology's tax engine under {Y} law.{carried_text} Click a column to sort; click a state for its full rules and more examples.</p>
         <div class="table-wrap">
@@ -768,7 +882,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
     </script>"""
     page(path, title=f"How Every State Taxes Retirement Income in {Y} (All 50 + DC) | Retirology",
          description=(f"Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A {Y} guide to all 50 "
-                      "states and DC, with what a typical retired couple pays in each."),
+                      "states and DC, with a calculator that ranks every state on your own retirement income."),
          body=body, active="taxes",
          jsonld=[article_ld(f"How every state taxes retirement income in {Y}", lede, path, "2026-10-10"),
                  faq_ld(faq), breadcrumb_ld(trail)])
@@ -784,6 +898,8 @@ def build_states() -> None:
     for s in states:
         state_page(s, states, ranks)
     state_hub(states, ranks)
+    n = statecalc.build(SITE_DIR / "retirement-taxes" / "data")
+    print(f"state calculator: {n} data files")
 
 
 # ─────────────────────── guides & alternatives ───────────────────────

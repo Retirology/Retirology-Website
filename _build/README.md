@@ -16,9 +16,11 @@ or `RETIROLOGY_APP_DIR` pointing at another checkout (the 2027 refresh used
 `build.py` imports the app's state tax data and tax engine, and
 `build-css.mjs` uses the Tailwind compiler in the app's `frontend/node_modules`.
 
-Then check the calculators (the 72(t), ACA and Roth conversion calculators
-embed the app's tables; this runs their JavaScript in Node against the app's
-own Python on a few thousand inputs and fails on any difference):
+Then check the calculators (the 72(t), ACA, Roth conversion and FI
+calculators embed the app's tables, and the every-state calculator reads
+curves the build computes with the app's engine; this runs their JavaScript
+in Node against the app's own Python on tens of thousands of inputs and
+fails on any difference — a cent, or $2.50 for the every-state curves):
 
 ```bash
 RETIROLOGY_APP_DIR=../Retirology_App_2027 ../Retirology_App_2027/backend/.venv/bin/python _build/check_calculators.py
@@ -29,6 +31,11 @@ RETIROLOGY_APP_DIR=../Retirology_App_2027 ../Retirology_App_2027/backend/.venv/b
 - `retirement-taxes/` — the state hub and one page per state, from the app's
   `state_tax_data/*.yaml` and the worked examples in `taxcalc.py` (computed
   with the app's own engines, so the site matches the app).
+- `retirement-taxes/data/*.json` — the every-state calculator's figures
+  (`statecalc.py`): for each filing status, age band and kind of income, each
+  state's tax as a curve over the income, worked out with the app's engine.
+  This is most of the build's minute; the files are rewritten only when the
+  figures change.
 - `guides/`, `alternatives/` — one page per fragment in `content/guides/` and
   `content/alternatives/` (JSON metadata in the leading `<!-- -->` comment,
   then the article body; `{{root}}` becomes the relative path to the site root).

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
   <title>How Every State Taxes Retirement Income in 2027 (All 50 + DC) | Retirology</title>
-  <meta name="description" content="Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2027 guide to all 50 states and DC, with what a typical retired couple pays in each." />
+  <meta name="description" content="Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2027 guide to all 50 states and DC, with a calculator that ranks every state on your own retirement income." />
   <link rel="canonical" href="https://retirology.app/retirement-taxes/" />
 
   <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico?v=badbeb0766" />
@@ -17,18 +17,18 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Retirology" />
   <meta property="og:title" content="How Every State Taxes Retirement Income in 2027 (All 50 + DC) | Retirology" />
-  <meta property="og:description" content="Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2027 guide to all 50 states and DC, with what a typical retired couple pays in each." />
+  <meta property="og:description" content="Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2027 guide to all 50 states and DC, with a calculator that ranks every state on your own retirement income." />
   <meta property="og:url" content="https://retirology.app/retirement-taxes/" />
   <meta property="og:image" content="https://retirology.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="How Every State Taxes Retirement Income in 2027 (All 50 + DC) | Retirology" />
-  <meta name="twitter:description" content="Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2027 guide to all 50 states and DC, with what a typical retired couple pays in each." />
+  <meta name="twitter:description" content="Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A 2027 guide to all 50 states and DC, with a calculator that ranks every state on your own retirement income." />
   <meta name="twitter:image" content="https://retirology.app/assets/og-image.png" />
 
-  <link rel="stylesheet" href="../styles/site.css?v=4ce1ab74bf" />
-  <link rel="stylesheet" href="../styles/custom.css?v=0b12c1d503" />
+  <link rel="stylesheet" href="../styles/site.css?v=9078f93b8a" />
+  <link rel="stylesheet" href="../styles/custom.css?v=b2a3d5015f" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -37,7 +37,7 @@
   "description": "How all 50 states and DC tax Social Security, 401(k) and IRA withdrawals, pensions and Roth conversions in 2027, and what a typical retired couple pays in each.",
   "mainEntityOfPage": "https://retirology.app/retirement-taxes/index.html",
   "datePublished": "2026-10-10",
-  "dateModified": "2026-12-08",
+  "dateModified": "2026-12-09",
   "author": {
     "@type": "Organization",
     "name": "Retirology",
@@ -163,6 +163,98 @@
           <div class="rounded-xl border border-slate-200 bg-white p-5"><p class="text-4xl font-extrabold tracking-tight text-slate-900">24</p><p class="mt-1 text-sm text-slate-600">where our example couple pays $0</p></div>
         </div>
 
+        <h2 id="calculator" class="scroll-mt-24">Your retirement tax in every state</h2>
+        <p>Enter your own retirement income to see what each state would charge you in 2027, ranked from lowest to highest.</p>
+        <div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6" id="state-calc">
+          <form class="grid gap-4 sm:grid-cols-3" onsubmit="return false">
+            <label class="block text-sm font-semibold text-slate-900">Filing status
+              <select id="cs-status" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"><option value="mfj" selected>Married filing jointly</option><option value="single">Single</option></select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Age
+              <select id="cs-age" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"><option value="50">Under 55</option><option value="57">55 to 59</option><option value="60">59½ to 61</option><option value="63">62 to 64</option><option value="65" selected>65 or 66</option><option value="70">67 or older</option></select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Your state (optional)
+              <select id="cs-home" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"><option value="" selected>Choose a state</option><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Retirement income, per year
+              <input id="cs-w" type="number" inputmode="decimal" min="0" max="1000000" step="1000" value="60000" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900" />
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Comes from
+              <select id="cs-kind" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"><option value="ira" selected>IRA withdrawals</option><option value="plan">401(k), 403(b) or 457(b) withdrawals</option><option value="pension">Pension or annuity</option><option value="conversion">Roth conversion</option></select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-900">Social Security, per year
+              <select id="cs-ss" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"><option value="0">None</option><option value="5000">$5,000</option><option value="10000">$10,000</option><option value="15000">$15,000</option><option value="20000">$20,000</option><option value="25000">$25,000</option><option value="30000">$30,000</option><option value="35000">$35,000</option><option value="40000" selected>$40,000</option><option value="45000">$45,000</option><option value="50000">$50,000</option><option value="55000">$55,000</option><option value="60000">$60,000</option><option value="65000">$65,000</option><option value="70000">$70,000</option><option value="75000">$75,000</option><option value="80000">$80,000</option></select>
+            </label>
+          </form>
+          <p class="mt-5 text-sm text-slate-700" id="cs-sum" aria-live="polite">Loading…</p>
+          <div class="table-wrap mt-3">
+            <table>
+              <thead><tr><th class="num">#</th><th>State</th><th class="num">Tax</th><th class="num">Share</th><th class="hidden sm:table-cell w-48"><span class="sr-only">Compared</span></th></tr></thead>
+              <tbody id="cs-rows"></tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-xs text-slate-500">State income tax for 2027, before local taxes. A married couple's income is split evenly and both spouses are the age chosen; Social Security is the household's total, in $5,000 steps. Interest, dividends and capital gains aren't included. Calculated with Retirology's tax engine (the same figures as each state's page), to within about a dollar. States marked * hadn't published 2027 figures yet; they use 2026's, raised for inflation where the state adjusts them each year. An estimate, not tax advice.</p>
+        </div>
+        <script>
+          // Retirement tax in every state (2027), from Retirology's engine.
+          (function () {
+            var INFO = {"AL":["Alabama","alabama",true],"AK":["Alaska","alaska",false],"AZ":["Arizona","arizona",true],"AR":["Arkansas","arkansas",true],"CA":["California","california",true],"CO":["Colorado","colorado",false],"CT":["Connecticut","connecticut",true],"DE":["Delaware","delaware",true],"DC":["District of Columbia","district-of-columbia",true],"FL":["Florida","florida",false],"GA":["Georgia","georgia",true],"HI":["Hawaii","hawaii",false],"ID":["Idaho","idaho",true],"IL":["Illinois","illinois",true],"IN":["Indiana","indiana",false],"IA":["Iowa","iowa",true],"KS":["Kansas","kansas",true],"KY":["Kentucky","kentucky",false],"LA":["Louisiana","louisiana",true],"ME":["Maine","maine",true],"MD":["Maryland","maryland",true],"MA":["Massachusetts","massachusetts",true],"MI":["Michigan","michigan",true],"MN":["Minnesota","minnesota",true],"MS":["Mississippi","mississippi",false],"MO":["Missouri","missouri",true],"MT":["Montana","montana",false],"NE":["Nebraska","nebraska",false],"NV":["Nevada","nevada",false],"NH":["New Hampshire","new-hampshire",false],"NJ":["New Jersey","new-jersey",true],"NM":["New Mexico","new-mexico",true],"NY":["New York","new-york",true],"NC":["North Carolina","north-carolina",false],"ND":["North Dakota","north-dakota",true],"OH":["Ohio","ohio",true],"OK":["Oklahoma","oklahoma",true],"OR":["Oregon","oregon",true],"PA":["Pennsylvania","pennsylvania",true],"RI":["Rhode Island","rhode-island",false],"SC":["South Carolina","south-carolina",true],"SD":["South Dakota","south-dakota",false],"TN":["Tennessee","tennessee",false],"TX":["Texas","texas",false],"UT":["Utah","utah",true],"VT":["Vermont","vermont",true],"VA":["Virginia","virginia",true],"WA":["Washington","washington",false],"WV":["West Virginia","west-virginia",true],"WI":["Wisconsin","wisconsin",true],"WY":["Wyoming","wyoming",false]};
+            function at(cv, w) {
+              var n = cv.length / 2;
+              if (!n) return 0;
+              if (n === 1 || w <= cv[0]) return cv[1];
+              var lo = 0, hi = n - 1;
+              if (w >= cv[2 * hi]) lo = hi - 1;
+              else while (hi - lo > 1) { var m = (lo + hi) >> 1; if (cv[2 * m] <= w) lo = m; else hi = m; }
+              var x0 = cv[2 * lo], y0 = cv[2 * lo + 1], x1 = cv[2 * lo + 2], y1 = cv[2 * lo + 3];
+              return y0 + (w - x0) * (y1 - y0) / (x1 - x0);
+            }
+            function taxes(data, ss, w) {
+              var i = data.ss.indexOf(ss), out = {};
+              for (var c in data.states) out[c] = Math.max(0, at(data.states[c][i], w));
+              return out;
+            }
+            window.retirologyStateTaxes = taxes;
+            if (typeof fetch !== "function" || !document.querySelector) return;
+            var $ = function (id) { return document.getElementById(id); };
+            var fmt = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+            var cache = {}, seq = 0;
+            function ord(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+            function render(data) {
+              var w = parseFloat($("cs-w").value), ss = parseInt($("cs-ss").value, 10), home = $("cs-home").value;
+              if (!(w >= 0) || w > 1000000) { $("cs-sum").textContent = "Enter your retirement income, up to $1,000,000."; $("cs-rows").innerHTML = ""; return; }
+              var t = taxes(data, ss, w), total = w + ss;
+              var list = Object.keys(t).map(function (c) { return [c, Math.round(t[c])]; });
+              list.sort(function (a, b) { return a[1] - b[1] || (INFO[a[0]][0] < INFO[b[0]][0] ? -1 : 1); });
+              var max = Math.max(1, list[list.length - 1][1]), rank = 0, rows = [], zero = 0, homeRank = 0;
+              list.forEach(function (r, k) {
+                if (k === 0 || r[1] !== list[k - 1][1]) rank = k + 1;
+                if (r[1] === 0) zero++;
+                if (r[0] === home) homeRank = rank;
+                var i = INFO[r[0]];
+                rows.push('<tr' + (r[0] === home ? ' class="bg-amber-50"' : '') + '><td class="num">' + rank + '</td><td><a href="' + i[1] + '.html">' + i[0] + '</a>' + (i[2] ? ' *' : '') +
+                  '</td><td class="num font-semibold text-slate-900">' + fmt(r[1]) + '</td><td class="num">' + (total > 0 ? (r[1] / total * 100).toFixed(1) : "0.0") +
+                  '%</td><td class="hidden sm:table-cell"><span class="block h-4 rounded-md bg-brand-green" style="width:' + (r[1] / max * 100).toFixed(1) + '%"></span></td></tr>');
+              });
+              $("cs-rows").innerHTML = rows.join("");
+              var top = list[list.length - 1], s = zero + " of 51 states (counting DC) would charge nothing on this income. ";
+              if (home) {
+                s += INFO[home][0] + ": " + fmt(t[home]) + " a year, the " + ord(homeRank) + " lowest of 51.";
+              } else s += "The most: " + INFO[top[0]][0] + " at " + fmt(top[1]) + " a year.";
+              $("cs-sum").textContent = s;
+            }
+            function update() {
+              var file = "data/" + $("cs-status").value + "-" + $("cs-age").value + "-" + $("cs-kind").value + ".json", my = ++seq;
+              if (cache[file]) return render(cache[file]);
+              fetch(file).then(function (r) { return r.json(); }).then(function (d) {
+                cache[file] = d; if (my === seq) render(d);
+              }).catch(function () { $("cs-sum").textContent = "Couldn't load the state figures. Try reloading the page."; });
+            }
+            ["cs-status", "cs-age", "cs-home", "cs-w", "cs-kind", "cs-ss"].forEach(function (id) { $(id).addEventListener("input", update); });
+            update();
+          })();
+        </script>
+
         <h2>Every state, side by side</h2>
         <p>The last column is the state income tax for a retired couple, both 67, with $48,000 of Social Security, $40,000 drawn from IRAs and 401(k)s, and $10,000 of qualified dividends, $98,000 in all. Calculated with Retirology's tax engine under 2027 law. 33 states hadn't published their 2027 figures by December 2026; for them it uses their 2026 figures, raised for inflation where the state adjusts them each year, as the app does. Click a column to sort; click a state for its full rules and more examples.</p>
         <div class="table-wrap">
@@ -177,7 +269,7 @@
             <tr data-tax="0" data-name="Colorado"><td><a href="colorado.html">Colorado</a></td><td>Income tax from 3.7% to 8.4%</td><td>Partly exempt</td><td>Partial exclusion</td><td class="num font-semibold text-slate-900">$0</td></tr>
             <tr data-tax="200" data-name="Connecticut"><td><a href="connecticut.html">Connecticut</a></td><td>Income tax from 2% to 6.99%</td><td>Partly exempt</td><td>Partial exclusion</td><td class="num font-semibold text-slate-900">$200</td></tr>
             <tr data-tax="0" data-name="Delaware"><td><a href="delaware.html">Delaware</a></td><td>Income tax from 2.2% to 6.6%</td><td>Not taxed</td><td>Partial exclusion</td><td class="num font-semibold text-slate-900">$0</td></tr>
-            <tr data-tax="598" data-name="District of Columbia"><td><a href="district-of-columbia.html">District of Columbia</a></td><td>Income tax from 4% to 10.75%</td><td>Not taxed</td><td>None</td><td class="num font-semibold text-slate-900">$598</td></tr>
+            <tr data-tax="147" data-name="District of Columbia"><td><a href="district-of-columbia.html">District of Columbia</a></td><td>Income tax from 4% to 10.75%</td><td>Not taxed</td><td>None (senior break only)</td><td class="num font-semibold text-slate-900">$147</td></tr>
             <tr data-tax="0" data-name="Florida"><td><a href="florida.html">Florida</a></td><td>None</td><td>No income tax</td><td>—</td><td class="num font-semibold text-slate-900">$0</td></tr>
             <tr data-tax="0" data-name="Georgia"><td><a href="georgia.html">Georgia</a></td><td>Flat 4.99%</td><td>Not taxed</td><td>Partial exclusion</td><td class="num font-semibold text-slate-900">$0</td></tr>
             <tr data-tax="540" data-name="Hawaii"><td><a href="hawaii.html">Hawaii</a></td><td>Income tax from 1.4% to 13%</td><td>Not taxed</td><td>Partial exclusion</td><td class="num font-semibold text-slate-900">$540</td></tr>

@@ -284,6 +284,11 @@ details[open] > summary .chev {
 .prose-rt .table-wrap td a:hover, .table-wrap td a:hover { color: var(--brand-green); }
 .table-wrap .yes { color: var(--brand-green); font-weight: 600; }
 .table-wrap .no { color: var(--slate-500); }
+/* The every-state calculator's results fit a phone without scrolling. */
+@media (max-width: 39.99rem) {
+  #state-calc .table-wrap th,
+  #state-calc .table-wrap td { padding: 0.6rem 0.5rem; }
+}
 
 /* Focus states — visible everywhere for keyboard users. */
 a:focus-visible,

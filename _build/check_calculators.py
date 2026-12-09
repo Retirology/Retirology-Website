@@ -18,6 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import statecalc
 import taxcalc
 from taxcalc import calculators, state_tax, tax_engine
 
@@ -40,6 +41,8 @@ out.sepp = cases.sepp.map(([b, a, r, m]) => window.retirologySepp(b, a, m, r));
 out.aca = cases.aca.map(([inc, n, st, p]) => { const o = window.retirologyAca(inc, n, st, p); return [o.fpl, o.cost]; });
 out.roth = cases.roth.map(([st, c, o]) => window.retirologyRothTax(st, c, o).tax);
 out.fi = cases.fi.map((a) => { const o = window.retirologyCoastFi(...a); return [o.target, o.coast, o.when]; });
+const files = {};
+out.states = cases.states.map(([f, ss, w]) => window.retirologyStateTaxes(files[f] ||= JSON.parse(fs.readFileSync(cases.stateDir + "/" + f, "utf8")), ss, w));
 console.log(JSON.stringify(out));
 """
 
@@ -64,12 +67,21 @@ def main() -> int:
         "fi": [[sp, w, h, a, r, g] for sp in (40_000, 90_000) for w in (0.03, 0.04) for h in (0, 250_000, 3_000_000)
                for a in (30, 45) for r in (50, 62) for g in (0.0, 0.05)],
     }
+    import random
+    rnd = random.Random(2027)
+    files = [f"{s}-{k}-{kind}.json" for s, _ in statecalc.STATUSES for k, _, _ in statecalc.AGES
+             for kind, _ in statecalc.KINDS]
+    cases["states"] = [[f, rnd.choice(statecalc.SS), w] for f in files
+                       for w in [0, statecalc.MAX_W] + [rnd.choice((rnd.randrange(0, 150_000), rnd.randrange(0, 600_000)))
+                                                  for _ in range(10)]]
+    cases["stateDir"] = str(SITE / "retirement-taxes" / "data")
     with tempfile.TemporaryDirectory() as d:
         files = []
         for name, page, marker in (("sepp.js", "guides/72t-sepp.html", "72(t) SEPP payments"),
                                    ("aca.js", "guides/aca-subsidy-cliff.html", "ACA premium tax credit"),
                                    ("roth.js", "guides/roth-conversion-ladder.html", "Federal tax on a Roth conversion"),
-                                   ("fi.js", "guides/fi-number.html", "FI number and Coast FI")):
+                                   ("fi.js", "guides/fi-number.html", "FI number and Coast FI"),
+                                   ("states.js", "retirement-taxes/index.html", "Retirement tax in every state")):
             p = Path(d) / name
             p.write_text(script(page, marker))
             files.append(str(p))
@@ -106,14 +118,34 @@ def main() -> int:
         if abs(target - t) > 0.01 or abs(coast - c) > 0.01 or (when is None) != (wn is None) or (wn is not None and abs(when - wn) > 1e-6):
             bad.append(("fi", sp, w, h, a, r, g, (target, coast, when), (t, c, wn)))
 
-    n = sum(len(v) for v in cases.values())
+    codes = [c for c, _ in state_tax.list_available_states()]
+    worst, cliffs = 0.0, 0
+    for (f, ss, w), got in zip(cases["states"], js["states"]):
+        status, age_key, kind = f[:-5].split("-")
+        for c in codes:
+            want = statecalc.tax(c, status, age_key, kind, ss, w)
+            diff = abs(got[c] - want)
+            if diff <= 2.5:
+                worst = max(worst, diff)
+                continue
+            # A cliff (a deduction or exclusion that ends at an income line):
+            # the page places it to within statecalc.FINE dollars.
+            lo, hi = (statecalc.tax(c, status, age_key, kind, ss, max(0, w + dx)) for dx in (-statecalc.FINE, statecalc.FINE))
+            if abs(hi - lo) > 5 and min(abs(got[c] - lo), abs(got[c] - hi)) <= abs(hi - lo):
+                cliffs += 1
+                continue
+            bad.append(("states", f, ss, w, c, got[c], want))
+    state_n = len(cases["states"]) * len(codes)
+
+    n = sum(len(v) for k, v in cases.items() if k not in ("states", "stateDir")) + state_n
     if bad:
         for b in bad[:20]:
             print("MISMATCH", b)
         print(f"{len(bad)} of {n} cases differ from the engine")
         return 1
     print(f"All {n} calculator cases match the engine ({len(cases['sepp'])} SEPP, "
-          f"{len(cases['aca'])} ACA, {len(cases['roth'])} Roth conversion, {len(cases['fi'])} FI; {Y} figures).")
+          f"{len(cases['aca'])} ACA, {len(cases['roth'])} Roth conversion, {len(cases['fi'])} FI, "
+          f"{state_n} every-state (within ${worst:.2f}; {cliffs} beside a cliff); {Y} figures).")
     return 0
 
 
