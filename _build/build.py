@@ -254,9 +254,10 @@ def article_ld(title: str, description: str, path: str, published: str) -> dict:
         "@type": "Article",
         "headline": title,
         "description": description,
-        "mainEntityOfPage": SITE + path,
-        "datePublished": published,
-        "dateModified": TODAY.isoformat(),
+        "mainEntityOfPage": SITE + (path[: -len("index.html")] if path.endswith("index.html") else path),
+        # Full ISO 8601 with a time zone, as Google's Article guidelines ask.
+        "datePublished": f"{published}T00:00:00+00:00",
+        "dateModified": f"{TODAY.isoformat()}T00:00:00+00:00",
         "author": {"@type": "Organization", "name": "Retirology", "url": SITE},
         "publisher": {"@type": "Organization", "name": "Retirology", "url": SITE,
                       "logo": {"@type": "ImageObject", "url": SITE + "assets/logo.png"}},
