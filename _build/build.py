@@ -104,7 +104,7 @@ def footer(root: str) -> str:
 
     return f"""  <footer class="border-t border-slate-200 bg-white">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 text-sm text-slate-600">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-6 text-sm text-slate-600">
         <div class="lg:col-span-1">
           <a href="{root}index.html" class="flex items-center gap-2.5">
             <img src="{root}assets/logo.png" alt="" width="28" height="28" />
@@ -114,6 +114,7 @@ def footer(root: str) -> str:
         </div>
 {col("Product", [("Features", "index.html#features"), ("Pricing", "index.html#pricing"), ("Changelog", "changelog.html"), ("Refunds", "download.html#refunds"), ("Privacy", "privacy.html")])}
 {col("Guides", [("Roth conversion ladder", "guides/roth-conversion-ladder.html"), ("ACA subsidy cliff", "guides/aca-subsidy-cliff.html"), ("Rule of 55 vs. 72(t)", "guides/rule-of-55-vs-72t.html"), ("Monte Carlo success rates", "guides/monte-carlo-success-rate.html"), ("Your FI number", "guides/fi-number.html")])}
+{col("Calculators", [(t, p + "#" + a) for t, p, a in CALCULATORS])}
 {col("State taxes", [("All 50 states + DC", "retirement-taxes/"), ("California", "retirement-taxes/california.html"), ("Florida", "retirement-taxes/florida.html"), ("New York", "retirement-taxes/new-york.html"), ("Texas", "retirement-taxes/texas.html")])}
 {col("Compare", [("All alternatives", "alternatives/"), ("ProjectionLab", "alternatives/projectionlab.html"), ("Boldin", "alternatives/boldin.html"), ("MaxiFi Planner", "alternatives/maxifi.html"), ("Contact", "mailto:contact@retirology.app")]).replace(f'href="{root}mailto:', 'href="mailto:')}
       </div>
@@ -215,6 +216,36 @@ def faq_ld(faq: list[tuple[str, str]]) -> dict:
             for q, a in faq
         ],
     }
+
+
+CALCULATORS = [  # (footer label, page, anchor) — every free calculator on the site
+    ("72(t) SEPP payments", "guides/72t-sepp.html", "sepp-calc"),
+    ("ACA subsidy", "guides/aca-subsidy-cliff.html", "aca-calc"),
+    ("Roth conversion tax", "guides/roth-conversion-ladder.html", "roth-calc"),
+    ("FI number and Coast FI", "guides/fi-number.html", "fi-calc"),
+    ("Retirement tax by state", "retirement-taxes/", "calculator"),
+]
+
+
+def calculator_ld(name: str, path: str, anchor: str, description: str) -> dict:
+    """A free in-page calculator, described for search engines."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": name,
+        "url": SITE + (path[: -len("index.html")] if path.endswith("index.html") else path) + "#" + anchor,
+        "description": description,
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "publisher": {"@type": "Organization", "name": "Retirology", "url": SITE},
+    }
+
+
+def jump(anchor: str) -> str:
+    return f' · <a href="#{anchor}" class="underline decoration-slate-300 underline-offset-2 hover:decoration-slate-900">Jump to the calculator</a>'
 
 
 def article_ld(title: str, description: str, path: str, published: str) -> dict:
@@ -820,7 +851,7 @@ def state_hub(states: list[dict], ranks: dict) -> None:
                     f"{Y - 1} figures, raised for inflation where the state adjusts them each year, as the app does."
                     if carried else "")
     body = f"""{hero(trail, f"{Y} state tax guide", "How every state taxes retirement income", lede,
-                 f"Updated {REVIEWED} · {Y} tax year · {len(states)} jurisdictions")}
+                 f"Updated {REVIEWED} · {Y} tax year · {len(states)} jurisdictions" + jump("calculator"))}
 
     <section class="pb-16">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 prose-rt">
@@ -880,12 +911,15 @@ def state_hub(states: list[dict], ranks: dict) -> None:
         }});
       }})();
     </script>"""
-    page(path, title=f"How Every State Taxes Retirement Income in {Y} (All 50 + DC) | Retirology",
-         description=(f"Does your state tax Social Security, IRA withdrawals, pensions or Roth conversions? A {Y} guide to all 50 "
-                      "states and DC, with a calculator that ranks every state on your own retirement income."),
+    page(path, title=f"Which States Tax Retirement Income? {Y} Guide + Calculator",
+         description=(f"How all 50 states and DC tax Social Security, IRA and 401(k) withdrawals, pensions and Roth "
+                      f"conversions in {Y}, with a free calculator that ranks every state."),
          body=body, active="taxes",
          jsonld=[article_ld(f"How every state taxes retirement income in {Y}", lede, path, "2026-10-10"),
-                 faq_ld(faq), breadcrumb_ld(trail)])
+                 faq_ld(faq), breadcrumb_ld(trail),
+                 calculator_ld(f"Retirement tax by state calculator ({Y})", path, "calculator",
+                               f"Ranks all 50 states and DC by the {Y} state income tax on your own retirement "
+                               "income: IRA, 401(k), pension or Roth conversion, with Social Security, by age.")])
 
 
 def build_states() -> None:
@@ -1413,7 +1447,9 @@ def build_section(folder: str, section_name: str, active: str, hub_title: str, h
             f'          <li><a href="{m["slug"]}.html">{esc(m["h1"])}</a></li>'
             for m, _ in items if m["slug"] != meta["slug"]
         )
-        body = f"""{hero(trail, meta.get("eyebrow", eyebrow), meta["h1"], meta["lede"], f"Updated {REVIEWED}")}
+        calc = meta.get("calculator")
+        body = f"""{hero(trail, meta.get("eyebrow", eyebrow), meta["h1"], meta["lede"],
+                 f"Updated {REVIEWED}" + (jump(calc["anchor"]) if calc else ""))}
 
     <section class="pb-16">
       <div class="mx-auto max-w-3xl px-4 sm:px-6 prose-rt">
@@ -1433,6 +1469,8 @@ def build_section(folder: str, section_name: str, active: str, hub_title: str, h
         ld = [article_ld(meta["h1"], meta["description"], path, meta.get("published", "2026-10-10")), breadcrumb_ld(trail)]
         if faq:
             ld.append(faq_ld(faq))
+        if calc:
+            ld.append(calculator_ld(calc["name"], path, calc["anchor"], calc["about"]))
         page(path, title=meta["title"], description=meta["description"], body=body, active=active, jsonld=ld)
 
     cards = "\n".join(
@@ -1444,11 +1482,17 @@ def build_section(folder: str, section_name: str, active: str, hub_title: str, h
     )
     path = f"{folder}/index.html"
     trail = [("Home", ""), (section_name, f"{folder}/")]
+    calcs = ""
+    if folder == "guides":
+        links = " · ".join(f'<a href="{{{{root}}}}{p}#{a}" class="font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-900">{esc(t)}</a>'
+                           for t, p, a in CALCULATORS)
+        calcs = f"""        <p class="mb-6 text-slate-600 leading-relaxed"><span class="font-semibold text-slate-900">Free calculators:</span> {links}</p>
+"""
     body = f"""{hero(trail, eyebrow, hub_h1, hub_lede)}
 
     <section class="pb-16">
       <div class="mx-auto max-w-4xl px-4 sm:px-6">
-        <div class="grid sm:grid-cols-2 gap-4">
+{calcs}        <div class="grid sm:grid-cols-2 gap-4">
 {cards}
         </div>
       </div>
@@ -1535,7 +1579,7 @@ if __name__ == "__main__":
         hub_title="Early Retirement & FIRE Planning Guides | Retirology",
         hub_h1="Guides to planning an early retirement",
         hub_lede="Plain-English explanations of what matters most when you retire early: reaching retirement money before 59½, keeping health insurance affordable, and working out how much is enough.",
-        hub_description="Plain-English guides to Roth conversion ladders, the ACA subsidy cliff, the Rule of 55 and 72(t), Monte Carlo success rates and your FI number.",
+        hub_description="Plain-English early-retirement guides with free calculators for 72(t) SEPP payments, ACA subsidies, Roth conversion tax and your FI number.",
         eyebrow="Guides",
     )
     build_section(
