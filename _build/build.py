@@ -132,8 +132,17 @@ def css_version(name: str) -> str:
     return hashlib.sha256((SITE_DIR / "styles" / name).read_bytes()).hexdigest()[:10]
 
 
+TOO_LONG: list[str] = []
+
+
 def page(path: str, *, title: str, description: str, body: str, active: str = "",
          jsonld: list[dict] | None = None, og_type: str = "article") -> None:
+    # Search results show about 60 characters of a title and 160 of a
+    # description; Google shows the site name on its own line anyway.
+    if len(title) > 60 and title.endswith(" | Retirology"):
+        title = title[: -len(" | Retirology")]
+    if len(title) > 60 or len(description) > 160:
+        TOO_LONG.append(f"{path}: title {len(title)}, description {len(description)}")
     depth = path.count("/")
     root = "../" * depth
     url = SITE + (path[: -len("index.html")] if path.endswith("index.html") else path)
@@ -585,16 +594,25 @@ def state_page(d: dict, states: list[dict], ranks: dict) -> None:
     # The title asks what searchers ask ("does New Jersey tax Social
     # Security"); the description opens with this state's answer.
     nm = "the District of Columbia" if d["code"] == "DC" else n   # mid-sentence
-    title = f"Does {nm} Tax Social Security and Retirement Income? ({Y}) | Retirology"
+    # Titles stay within ~60 characters and descriptions within 160, so
+    # search results show them whole: the fullest wording that fits.
+    short = "DC" if d["code"] == "DC" else n
+    title = next(t for t in (f"Does {short} Tax Social Security and Retirement Income? ({Y})",
+                             f"Does {short} Tax Social Security & Retirement Income? ({Y})",
+                             f"Does {short} Tax Social Security & Retirement? ({Y})") if len(t) <= 60)
     if no_tax(d):
-        description = (f"No: {n} has no state income tax, so Social Security, IRAs, 401(k)s and pensions aren't taxed "
-                       f"by the state. What that means for early retirees and Roth conversions in {Y}.")
+        description = (f"No: {n} has no state income tax, so Social Security, IRAs, 401(k)s and pensions aren't taxed. "
+                       f"What that means for early retirees in {Y}.")
     else:
         ss_bullet = (c["ss"][0] if c["ss"] else "Social Security isn't taxed.").rstrip(".")
-        answer = {"Not taxed": f"No: {nm} doesn't tax Social Security. {rate_sentence(d)}",
-                  "Taxed": f"Yes: {nm} taxes Social Security as on your federal return. {rate_sentence(d)}"}.get(
-            ss_cell(d), f"Partly. {ss_bullet}. {rate_sentence(d)}")
-        description = f"{answer} How {nm} taxes IRAs, 401(k)s, pensions and Roth conversions in {Y}, with examples."
+        answer = {"Not taxed": f"No: {nm} doesn't tax Social Security.",
+                  "Taxed": f"Yes: {nm} taxes Social Security as on your federal return."}.get(
+            ss_cell(d), f"Partly. {ss_bullet}.")
+        rate = rate_sentence(d)
+        long_tail = f"How {nm} taxes IRAs, 401(k)s, pensions and Roth conversions in {Y}, with examples."
+        short_tail = f"How IRAs, pensions and Roth conversions are taxed in {Y}."
+        description = next((x for x in (f"{answer} {rate} {long_tail}", f"{answer} {rate} {short_tail}",
+                                         f"{answer} {rate}", f"{answer} {short_tail}") if len(x) <= 160), answer)
     lede = (f"{rate_sentence(d)} Here's how {n} treats Social Security, retirement-account withdrawals, pensions and "
             f"Roth conversions in {Y}. For example, a retired couple, both 67, with "
             f"{money(couple['total_income'])} of income pays "
@@ -1595,3 +1613,5 @@ if __name__ == "__main__":
     bust_image_caches()
     build_sitemap()
     print(f"built {len(SITEMAP)} pages + sitemap")
+    for line in TOO_LONG:
+        print(f"  too long for search results (title ≤ 60, description ≤ 160): {line}")
